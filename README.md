@@ -55,13 +55,67 @@ ML Playground provides an environment where users can experiment with datasets, 
 ## Project Structure
 
 ```text
-ml-playground/
+## Project Structure
+
+```text
+ai-visualization/
+│
+├── .streamlit/
+│   └── config.toml
+│
+├── models/
+│   ├── gradient_descent.py
+│   ├── linear_regression.py
+│   └── torch_mlp.py
+│
+├── pages/
+│   ├── dashboard.py
+│   ├── dataset_explorer.py
+│   ├── data_space_explorer.py
+│   ├── decision_tree.py
+│   ├── evaluation.py
+│   ├── extra_trees.py
+│   ├── gradient_descent.py
+│   ├── knn.py
+│   ├── linear_regression.py
+│   ├── logistic_regression.py
+│   ├── mlp.py
+│   ├── model_comparison.py
+│   ├── naive_bayes.py
+│   ├── preprocessing.py
+│   ├── random_forest.py
+│   ├── svm.py
+│   └── xgboost_page.py
+│
+├── utils/
+│   ├── constants.py
+│   ├── datasets.py
+│   ├── metrics.py
+│   ├── models.py
+│   ├── state_manager.py
+│   ├── studio.py
+│   ├── tree_viz.py
+│   ├── ui.py
+│   ├── visualization.py
+│   ├── visualization_2d.py
+│   └── visualization_3d.py
 │
 ├── app.py
-├── pages/
-│   └── ...
-├── requirements.txt
-└── README.md
+├── README.md
+└── requirements.txt
+```
+
+### Directory Overview
+
+| Directory / File | Description |
+|---|---|
+| `.streamlit/` | Streamlit application configuration |
+| `models/` | Model implementations and training logic |
+| `pages/` | Individual application pages and algorithm demonstrations |
+| `utils/` | Shared utilities, datasets, metrics, state management, and visualization functions |
+| `app.py` | Main application entry point |
+| `requirements.txt` | Project dependencies |
+| `README.md` | Project documentation |
 ```
 
 *The structure above is illustrative. Refer to the repository for the complete project structure.*
