@@ -118,7 +118,6 @@ ai-visualization/
 | `README.md` | Project documentation |
 ```
 
-*The structure above is illustrative. Refer to the repository for the complete project structure.*
 
 ## Getting Started
 
