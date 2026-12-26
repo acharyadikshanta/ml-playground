@@ -1,8 +1,6 @@
-"""Manual (from-scratch) Linear Regression implementation using NumPy.
+"""From-scratch ordinary least squares linear regression with NumPy.
 
-Provides a simple Ordinary Least Squares linear regression with an optional
-intercept, used to compare against Scikit-learn's implementation on the
-Linear Regression page.
+Used on the Linear Regression page to compare against scikit-learn.
 """
 
 from __future__ import annotations

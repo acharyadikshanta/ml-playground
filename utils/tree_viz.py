@@ -1,8 +1,8 @@
-"""Complete decision-tree visualisation with pan & zoom (no truncation).
+"""Full decision-tree visualisation with pan and zoom.
 
-The tree is exported to Graphviz DOT (every node and branch), laid out with
-``dot`` and rendered as an inline SVG inside a small pan/zoom viewer.  If
-Graphviz is not available a Plotly fallback draws the same complete layout.
+The tree is exported to Graphviz DOT (every node and branch is included),
+laid out with ``dot`` and rendered as an inline SVG in a small pan/zoom
+viewer. If Graphviz is not available, a Plotly fallback draws the same layout.
 """
 
 from __future__ import annotations
@@ -237,7 +237,7 @@ def _viewer_html(svg: str, height: int, dark: bool = False) -> str:
   <button data-act="reset" title="Reset view">Reset</button>
 </div>
 {svg}
-<div class="tree-hint">Scroll to zoom · drag to pan · double-click to reset — all nodes shown, nothing truncated</div>
+<div class="tree-hint">Scroll to zoom · drag to pan · double-click to reset - all nodes shown, nothing truncated</div>
 </div><script>{_VIEWER_JS}</script></body></html>"""
 
 
@@ -297,7 +297,7 @@ def _tree_layout_plotly(est, feature_names, class_names, task: str) -> go.Figure
         colors.append(PALETTE[pred_idx % len(PALETTE)])
     fig.add_trace(go.Scatter(x=xs, y=ys, mode="markers+text", text=[""] * n, hovertext=texts, hoverinfo="text",
                              marker=dict(size=20, color=colors, line=dict(width=1.5, color="#0f172a"), symbol="square")))
-    fig.update_layout(title="Decision tree — zoom & pan with the toolbar, hover a node for its statistics",
+    fig.update_layout(title="Decision tree - zoom & pan with the toolbar, hover a node for its statistics",
                       height=620, xaxis=dict(showticklabels=False, title=""), yaxis=dict(showticklabels=False, title=""),
                       showlegend=False, margin=dict(l=20, r=20, t=60, b=20))
     return fig

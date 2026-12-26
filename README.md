@@ -1,8 +1,8 @@
 # Machine Learning Playground
 
-A complete, interactive ML laboratory built with **Streamlit** for learning machine
-learning through real visualizations and working models — no fake or static diagrams.
-Every chart represents actual math and real model predictions.
+An interactive ML playground built with **Streamlit** for learning machine
+learning through real visualizations and working models. Every chart is computed
+from actual data, math and model predictions.
 
 ## Features
 
@@ -30,22 +30,22 @@ PyTorch, XGBoost, Graphviz, imbalanced-learn.
 
 ## Pages
 
-1. **Dashboard** — algorithm category cards + learning progress grid
-2. **Dataset Explorer** — built-in & CSV upload, overview, correlations, train/test split
-3. **Linear Regression** — manual slope/intercept, train vs sklearn, residuals, 3D plane
-4. **Gradient Descent Playground** — batch/SGD/mini-batch, cost surface, step inspector
-5. **Logistic Regression** — penalty/solver/C/threshold, decision boundary, ROC/PR
-6. **K-Nearest Neighbors** — K/metric/weights, K-neighbors highlight, K comparison
-7. **Naive Bayes** — Gaussian/Multinomial/Bernoulli, priors, posterior explanation
-8. **Support Vector Machine** — linear/RBF/poly/sigmoid, support vectors, C vs Gamma grid
-9. **Decision Tree** — Gini/entropy, full Graphviz tree, depth experiment
-10. **Random Forest** — bagging, feature importance, OOB, single-tree inspector
-11. **Extra Trees** — randomized thresholds, RF vs Extra Trees comparison
-12. **XGBoost** — boosting rounds, train/val loss, feature importance, regularization
-13. **Multilayer Perceptron** — PyTorch architecture builder, training history, boundary
-14. **Model Comparison** — same-split comparison, metrics table, boundary grid
-15. **Data Preprocessing** — impute, encode, scale, outliers, split, SMOTE, before/after
-16. **Model Evaluation** — metrics, confusion matrix, ROC/PR, residuals, actual vs predicted
+1. **Dashboard** - algorithm category cards + learning progress grid
+2. **Dataset Explorer** - built-in & CSV upload, overview, correlations, train/test split
+3. **Linear Regression** - manual slope/intercept, train vs sklearn, residuals, 3D plane
+4. **Gradient Descent Playground** - batch/SGD/mini-batch, cost surface, step inspector
+5. **Logistic Regression** - penalty/solver/C/threshold, decision boundary, ROC/PR
+6. **K-Nearest Neighbors** - K/metric/weights, K-neighbors highlight, K comparison
+7. **Naive Bayes** - Gaussian/Multinomial/Bernoulli, priors, posterior explanation
+8. **Support Vector Machine** - linear/RBF/poly/sigmoid, support vectors, C vs Gamma grid
+9. **Decision Tree** - Gini/entropy, full Graphviz tree, depth experiment
+10. **Random Forest** - bagging, feature importance, OOB, single-tree inspector
+11. **Extra Trees** - randomized thresholds, RF vs Extra Trees comparison
+12. **XGBoost** - boosting rounds, train/val loss, feature importance, regularization
+13. **Multilayer Perceptron** - PyTorch architecture builder, training history, boundary
+14. **Model Comparison** - same-split comparison, metrics table, boundary grid
+15. **Data Preprocessing** - impute, encode, scale, outliers, split, SMOTE, before/after
+16. **Model Evaluation** - metrics, confusion matrix, ROC/PR, residuals, actual vs predicted
 
 ## Installation
 
@@ -100,9 +100,9 @@ Each page follows a consistent structure:
 2. **Select features** for 2D visualization
 3. **Set hyperparameters** with sliders
 4. **Train** the model
-5. **View results** — metrics, decision boundary, confusion matrix, ROC/PR, etc.
+5. **View results** - metrics, decision boundary, confusion matrix, ROC/PR, etc.
 6. **Run experiments** (depth, K, n_estimators, learning rate, etc.)
-7. **Mathematical reference** — formulas and explanations of the underlying math
+7. **Mathematical reference** - formulas and explanations of the underlying math
 
 Every visualization is computed from real data and real model predictions so you can
 see exactly how each algorithm behaves.
@@ -141,4 +141,4 @@ utils/
 * Graphviz must be installed as a system binary for the interactive tree diagrams
   (Decision Tree, Random Forest, Extra Trees pages fall back to Matplotlib otherwise).
 * PyTorch runs on CPU by default; CUDA is used automatically if available.
-* All models train locally — no data is sent to any external service.
+* All models train locally - no data is sent to any external service.

@@ -1,4 +1,4 @@
-"""Dataset Explorer — load, inspect and configure the shared dataset."""
+"""Dataset Explorer - load, inspect and configure the shared dataset."""
 
 from __future__ import annotations
 
@@ -18,14 +18,25 @@ from utils.state_manager import (
     infer_task,
     load_builtin_frame,
     p_multiselect,
+    p_number_input,
     p_selectbox,
     p_set,
+    p_slider,
     p_state,
+    p_text_input,
     set_dataframe,
     split_bundle,
 )
 from utils.ui import callout, config_controls, metric_row, page_header, render_chart, section, show_dataframe
 from utils import visualization_2d as v2
+from utils.synthetic import (
+    CLASSIFICATION_GENERATORS,
+    PRESETS,
+    REGRESSION_GENERATORS,
+    equation_text,
+    generate_dataset,
+    store_generated,
+)
 
 
 def _flash(message: str) -> None:
@@ -86,7 +97,7 @@ def _render_upload_tab() -> None:
     if df_up is None:
         st.error("Could not parse the CSV file. Please check the file format.")
         return
-    st.success(f"Uploaded **{uploaded.name}** — {df_up.shape[0]:,} rows × {df_up.shape[1]} columns.")
+    st.success(f"Uploaded **{uploaded.name}** - {df_up.shape[0]:,} rows × {df_up.shape[1]} columns.")
     cols = list(df_up.columns)
     c1, c2, c3 = st.columns([1.3, 2.2, 1.1])
     with c1:
@@ -106,6 +117,297 @@ def _render_upload_tab() -> None:
         _sync_active_label()
         _flash(f"Registered **{uploaded.name}** as a shared custom dataset with {len(features)} feature(s).")
         st.rerun()
+
+
+def _set_preset_values(name: str) -> None:
+    preset = PRESETS[name]
+    params = preset["params"]
+    p_set("synth_task", preset["task"])
+    p_set("synth_generator", preset["generator"])
+    p_set("synth_n_samples", int(params.get("n_samples", 300)))
+    p_set("synth_n_features", int(params.get("n_features", 2)))
+    p_set("synth_random_state", int(params.get("random_state", 42)))
+    p_set("synth_n_vis", int(params.get("n_vis_features", min(2, int(params.get("n_features", 2))))))
+    for key in ("n_informative", "n_redundant", "n_repeated", "n_classes",
+                "n_clusters_per_class", "n_centers", "n_targets"):
+        if key in params:
+            p_set(f"synth_{key}", int(params[key]))
+    for key in ("class_sep", "flip_y", "cluster_std", "center_box", "noise", "factor", "bias"):
+        if key in params:
+            p_set(f"synth_{key}", float(params[key]))
+    if "weights" in params:
+        weights = params["weights"]
+        if isinstance(weights, list):
+            for i, w in enumerate(weights):
+                p_set(f"synth_w_{i}", float(w))
+        else:
+            p_set("synth_weights", str(weights))
+    if "weights" in params and "n_centers" in params:
+        # Blob presets may also use class weights.
+        pass
+    # Keep the shared preset selector in sync with the chosen algorithm.
+    p_set("synth_preset_select", name)
+
+
+def _render_generated_preview() -> None:
+    last = st.session_state.get("synth_last")
+    meta = None
+    name = None
+    df_prev = None
+    active_meta = st.session_state.get("dataset_metadata") or {}
+    if isinstance(active_meta, dict) and active_meta.get("kind") == "synthetic":
+        meta = active_meta
+        name = st.session_state.get("dataset_name")
+        df_prev = st.session_state.get("dataset")
+    elif isinstance(last, dict):
+        name = last.get("name")
+        meta = last.get("metadata")
+        entry = (st.session_state.get("custom_datasets") or {}).get(name)
+        if entry is not None:
+            df_prev = entry.get("df")
+    if not isinstance(meta, dict) or not meta:
+        return
+    st.markdown("#### Generated dataset details")
+    task = meta.get("task", "-")
+    features = meta.get("feature_names") or []
+    rows = len(df_prev) if df_prev is not None else "-"
+    metric_row([
+        ("Dataset", str(name or "-")),
+        ("Task", task),
+        ("Samples", f"{rows:,}" if isinstance(rows, int) else rows),
+        ("Features", str(len(features))),
+        ("Noise", str(meta.get("noise", "-"))),
+        ("Random state", str(meta.get("random_state", "-"))),
+    ])
+    st.caption(
+        f"Generator: **{meta.get('generator', '-')}** · target column: `{meta.get('target', '-')}` · "
+        f"features: {', '.join(f'`{f}`' for f in features[:12])}"
+        + (" ..." if len(features) > 12 else "")
+    )
+    if meta.get("visual_features"):
+        st.caption("Default visualisation features: " + ", ".join(f"`{f}`" for f in meta["visual_features"]))
+    if task == "Classification":
+        counts = meta.get("class_counts") or {}
+        if counts:
+            show_dataframe(pd.DataFrame({
+                "Class": list(counts.keys()),
+                "Rows": list(counts.values()),
+                "Share (%)": [round(v / max(sum(counts.values()), 1) * 100, 2) for v in counts.values()],
+            }))
+    else:
+        coef = meta.get("true_coef") or []
+        if coef:
+            wdf = pd.DataFrame({"Feature": features[:len(coef)], "True coefficient": coef})
+            show_dataframe(wdf.round(4))
+            st.latex(r"y = w_1x_1 + w_2x_2 + \cdots + w_nx_n + b + \epsilon")
+            st.markdown(f"**True equation:** `{equation_text(meta)}` · intercept **b = {float(meta.get('intercept', 0.0)):.4f}**")
+            st.caption("The noise term ε is drawn from a Gaussian with standard deviation equal to the configured "
+                       "noise level; set noise to 0 for a deterministic target.")
+    params = meta.get("params") or {}
+    if params:
+        with st.expander("Generator configuration", expanded=False):
+            show_dataframe(pd.DataFrame({"Parameter": list(params.keys()),
+                                         "Value": [str(v) for v in params.values()]}))
+    if df_prev is not None:
+        st.markdown("**Data preview (first 10 rows)**")
+        show_dataframe(df_prev.head(10))
+
+
+def _render_synthetic_tab() -> None:
+    st.markdown("**Generate a dataset mathematically**")
+    st.caption("The generated rows become a real pandas DataFrame in the shared dataset manager, so they work "
+               "with every compatible algorithm, the Dataset Explorer and the Data Space Explorer.")
+    preset_names = ["None"] + list(PRESETS.keys())
+    c1, c2 = st.columns([1.5, 1])
+    with c1:
+        preset_name = p_selectbox("Algorithm preset", preset_names, key="synth_preset_select", default="None",
+                                  help="Pre-fills real generator parameters for an algorithm. Everything stays editable.")
+    with c2:
+        st.write("")
+        apply_preset = st.button("Load preset settings", key="synth_apply_preset", width="stretch",
+                                 disabled=preset_name == "None")
+    if apply_preset and preset_name != "None":
+        _set_preset_values(preset_name)
+        st.rerun()
+
+    task = p_selectbox("Task type", ["Classification", "Regression"], key="synth_task", default="Classification")
+    if task == "Classification":
+        generator = p_selectbox("Generator", CLASSIFICATION_GENERATORS, key="synth_generator",
+                                default="Make Classification")
+        fixed_features = generator in ("Make Moons", "Make Circles")
+        c1, c2, c3 = st.columns(3)
+        with c1:
+            n_samples = p_number_input("Number of samples", key="synth_n_samples", default=300,
+                                       min_value=10, max_value=5000, step=10)
+        with c2:
+            if fixed_features:
+                n_features = 2
+                st.markdown("**Number of features**")
+                st.caption("Fixed at 2 by this generator.")
+            else:
+                n_features = p_number_input("Number of features", key="synth_n_features", default=2,
+                                            min_value=1, max_value=30, step=1)
+        with c3:
+            random_state = p_number_input("Random state", key="synth_random_state", default=42, step=1)
+        params: dict = {"n_samples": int(n_samples), "n_features": int(n_features),
+                        "random_state": int(random_state)}
+        if generator == "Make Classification":
+            c1, c2, c3, c4 = st.columns(4)
+            with c1:
+                params["n_informative"] = p_number_input(
+                    "Informative features", key="synth_n_informative", default=min(2, int(n_features)),
+                    min_value=1, max_value=int(n_features), step=1)
+            with c2:
+                params["n_redundant"] = p_number_input(
+                    "Redundant features", key="synth_n_redundant", default=0,
+                    min_value=0, max_value=max(0, int(n_features) - 1), step=1)
+            with c3:
+                params["n_repeated"] = p_number_input(
+                    "Repeated features", key="synth_n_repeated", default=0,
+                    min_value=0, max_value=max(0, int(n_features) - 1), step=1)
+            with c4:
+                params["n_classes"] = p_number_input(
+                    "Number of classes", key="synth_n_classes", default=2,
+                    min_value=2, max_value=min(10, max(2, int(n_samples) // 2)), step=1)
+            c1, c2, c3, c4 = st.columns(4)
+            with c1:
+                params["n_clusters_per_class"] = p_number_input(
+                    "Clusters per class", key="synth_n_clusters_per_class", default=1,
+                    min_value=1, max_value=5, step=1)
+            with c2:
+                params["class_sep"] = p_slider("Class separation", 0.1, 10.0, key="synth_class_sep",
+                                               default=1.0, step=0.1)
+            with c3:
+                params["flip_y"] = p_slider("Label noise (flip_y)", 0.0, 0.5, key="synth_flip_y",
+                                            default=0.01, step=0.01)
+            with c4:
+                params["weights"] = p_text_input(
+                    "Class weights (comma-separated)", key="synth_weights", default="",
+                    help=f"Optional relative weights for the {params['n_classes']} classes; blank = balanced.")
+        elif generator == "Make Blobs":
+            c1, c2, c3, c4 = st.columns(4)
+            with c1:
+                params["n_centers"] = p_number_input(
+                    "Number of centers / classes", key="synth_n_centers", default=3,
+                    min_value=2, max_value=min(10, max(2, int(n_samples) // 5)), step=1)
+            with c2:
+                params["cluster_std"] = p_slider("Cluster standard deviation", 0.05, 5.0,
+                                                 key="synth_cluster_std", default=1.0, step=0.05)
+            with c3:
+                params["center_box"] = p_slider("Cluster separation", 1.0, 20.0, key="synth_center_box",
+                                                default=5.0, step=0.5,
+                                                help="Centers are drawn inside [-separation, +separation].")
+            with c4:
+                params["weights"] = p_text_input(
+                    "Class weights (comma-separated)", key="synth_weights", default="",
+                    help=f"Optional sample shares for the {params['n_centers']} centers; blank = balanced.")
+        elif generator == "Make Moons":
+            c1, c2 = st.columns(2)
+            with c1:
+                params["noise"] = p_slider("Noise level", 0.0, 1.0, key="synth_noise", default=0.2, step=0.01)
+            with c2:
+                params["n_vis_features"] = 2
+                st.markdown("**Classes / features**")
+                st.caption("Two interleaving half-circles with 2 features and 2 classes.")
+            params["n_vis_features"] = 2
+        else:  # Make Circles
+            c1, c2, c3 = st.columns(3)
+            with c1:
+                params["noise"] = p_slider("Noise level", 0.0, 1.0, key="synth_noise", default=0.1, step=0.01)
+            with c2:
+                params["factor"] = p_slider("Inner / outer radius factor", 0.1, 0.9, key="synth_factor",
+                                            default=0.5, step=0.05)
+            with c3:
+                params["n_vis_features"] = 2
+                st.markdown("**Classes / features**")
+                st.caption("Two concentric circles with 2 features and 2 classes.")
+        if not fixed_features:
+            n_vis = p_number_input(
+                "Features used for visualisation", key="synth_n_vis",
+                default=min(2, int(n_features)), min_value=1, max_value=int(n_features), step=1,
+                help="The first N feature columns recommended as the visualisation slice; all features still "
+                     "remain in the dataset.")
+            params["n_vis_features"] = int(n_vis)
+        else:
+            params["n_vis_features"] = 2
+    else:
+        generator = p_selectbox("Generator", REGRESSION_GENERATORS, key="synth_generator",
+                                default="Make Regression")
+        c1, c2, c3 = st.columns(3)
+        with c1:
+            n_samples = p_number_input("Number of samples", key="synth_n_samples", default=200,
+                                       min_value=5, max_value=5000, step=10)
+        with c2:
+            max_feats = 8 if generator == "Custom Linear Regression" else 30
+            n_features = p_number_input("Number of features", key="synth_n_features", default=1,
+                                        min_value=1, max_value=max_feats, step=1)
+        with c3:
+            random_state = p_number_input("Random state", key="synth_random_state", default=42, step=1)
+        params = {"n_samples": int(n_samples), "n_features": int(n_features),
+                  "random_state": int(random_state)}
+        if generator == "Make Regression":
+            c1, c2, c3 = st.columns(3)
+            with c1:
+                params["n_informative"] = p_number_input(
+                    "Informative features", key="synth_n_informative", default=int(n_features),
+                    min_value=1, max_value=int(n_features), step=1)
+            with c2:
+                params["n_targets"] = p_number_input("Number of targets", key="synth_n_targets", default=1,
+                                                     min_value=1, max_value=3, step=1)
+            with c3:
+                params["noise"] = p_number_input("Noise level (std of ε)", key="synth_noise", default=10.0,
+                                                 min_value=0.0, max_value=1000.0, step=1.0)
+            c1, c2 = st.columns(2)
+            with c1:
+                params["bias"] = p_number_input("Bias / intercept", key="synth_bias", default=0.0,
+                                                min_value=-1000.0, max_value=1000.0, step=1.0)
+            with c2:
+                n_vis = p_number_input(
+                    "Features used for visualisation", key="synth_n_vis", default=min(2, int(n_features)),
+                    min_value=1, max_value=int(n_features), step=1)
+                params["n_vis_features"] = int(n_vis)
+            if int(params["n_targets"]) > 1:
+                st.caption("Multiple targets are generated as separate target columns (`target_1`, `target_2`, ...); "
+                           "`target_1` is the active target and the others remain available in the Dataset Explorer.")
+        else:
+            st.markdown("**Feature weights**")
+            weights = []
+            weight_cols = st.columns(min(4, int(n_features)))
+            for i in range(int(n_features)):
+                with weight_cols[i % len(weight_cols)]:
+                    weights.append(p_number_input(f"w{i + 1}", key=f"synth_w_{i}", default=1.0,
+                                                  min_value=-100.0, max_value=100.0, step=0.1))
+            params["weights"] = [float(w) for w in weights]
+            c1, c2, c3 = st.columns(3)
+            with c1:
+                params["bias"] = p_number_input("Bias / intercept", key="synth_bias", default=0.0,
+                                                min_value=-1000.0, max_value=1000.0, step=0.1)
+            with c2:
+                params["noise"] = p_number_input("Noise level (std of ε)", key="synth_noise", default=1.0,
+                                                 min_value=0.0, max_value=1000.0, step=0.1)
+            with c3:
+                n_vis = p_number_input(
+                    "Features used for visualisation", key="synth_n_vis", default=min(2, int(n_features)),
+                    min_value=1, max_value=int(n_features), step=1)
+                params["n_vis_features"] = int(n_vis)
+            terms = " + ".join(f"({float(w):g})·x{i + 1}" for i, w in enumerate(weights))
+            st.caption(f"Target formula: y = {terms} + ({float(params['bias']):g}) + ε, "
+                       "with xᵢ ~ Normal(0, 1) and ε ~ Normal(0, noise²).")
+
+    if st.button("Generate dataset", key="synth_generate", type="primary"):
+        try:
+            spec = generate_dataset(task, generator, params)
+            store_generated(spec)
+            _sync_active_label()
+            st.session_state["synth_last"] = {
+                "name": spec["name"], "metadata": spec["metadata"], "task": spec["task"],
+            }
+            st.success(f"Generated **{spec['name']}** with {len(spec['df']):,} rows and "
+                       f"{len(spec['features'])} feature(s). It is now the active shared dataset.")
+        except Exception as exc:
+            st.error(f"Could not generate dataset: {exc}")
+
+    _render_generated_preview()
 
 
 def _render_active_controls() -> dict | None:
@@ -162,6 +464,7 @@ def _render_active_controls() -> dict | None:
         else:
             source = st.session_state.get("dataset_source", "builtin")
             name = st.session_state.get("dataset_name") or "dataset"
+            changed_columns = (new_target != target or list(new_features) != list(features))
             cols = [new_target] + list(new_features)
             work = df[cols].copy()
             if source == "custom":
@@ -172,7 +475,12 @@ def _render_active_controls() -> dict | None:
                     entry["target"] = new_target
                     entry["features"] = list(new_features)
                     entry["task"] = new_task
-                set_dataframe(work, name, new_target, list(new_features), new_task, source="custom")
+                    new_meta = None if changed_columns else entry.get("metadata")
+                    entry["metadata"] = new_meta
+                else:
+                    new_meta = None
+                set_dataframe(work, name, new_target, list(new_features), new_task,
+                              source="custom", metadata=new_meta)
             elif new_task != st.session_state.get("task_type") or new_target != target or \
                     list(new_features) != list(features):
                 # Built-in with a modified selection: register as a custom dataset so it stays selectable.
@@ -188,7 +496,13 @@ def _render_active_controls() -> dict | None:
 def _explore(bundle: dict) -> None:
     df_all = st.session_state.dataset
     source = st.session_state.get("dataset_source", "builtin")
-    kind = "Custom CSV / derived" if source == "custom" else "Built-in"
+    meta = bundle.get("metadata") or {}
+    if source == "custom" and meta.get("kind") == "synthetic":
+        kind = f"Synthetic · {meta.get('generator', 'generator')}"
+    elif source == "custom":
+        kind = "Uploaded CSV / derived"
+    else:
+        kind = "Built-in"
     st.markdown(f"### Exploring `{bundle['name']}`")
     st.caption(f"{kind} · task **{bundle['task']}** · target `{bundle['target']}` · "
                f"{len(bundle['features'])} selected feature(s): {', '.join(bundle['features'])}")
@@ -215,7 +529,7 @@ def _explore(bundle: dict) -> None:
                 "are ordinal-encoded when the shared bundle is built; see *Data Preprocessing* to compare strategies.",
                 "info")
     if n_dup:
-        callout(f"{n_dup:,} exact duplicate row(s) detected. Duplicates leak between train and test splits — consider "
+        callout(f"{n_dup:,} exact duplicate row(s) detected. Duplicates leak between train and test splits - consider "
                 "removing them (deduplication is demonstrated on the *Data Preprocessing* page).", "warning")
 
     with st.expander("First 10 rows", expanded=False):
@@ -244,9 +558,12 @@ def _explore(bundle: dict) -> None:
             for c in cat_cols:
                 vc = df_all[c].value_counts()
                 rows.append({"Column": c, "Unique values": int(df_all[c].nunique(dropna=True)),
-                             "Most frequent": str(vc.index[0]) if len(vc) else "—",
+                             "Most frequent": str(vc.index[0]) if len(vc) else "-",
                              "Most frequent count": int(vc.iloc[0]) if len(vc) else 0})
             show_dataframe(pd.DataFrame(rows))
+
+    if meta.get("kind") == "synthetic":
+        _render_generated_preview()
 
     section("Target distribution", f"`{bundle['target']}` as used by every model page.")
     tgt = df_all[bundle["target"]]
@@ -258,7 +575,7 @@ def _explore(bundle: dict) -> None:
             imbalance = float(vc.max() / max(vc.min(), 1e-12))
             if imbalance > 2.5:
                 callout(f"Class imbalance: the largest class has {imbalance:.1f}× the rows of the smallest. Accuracy "
-                        "alone can be misleading here — look at precision/recall/F1 and the confusion matrix, and see "
+                        "alone can be misleading here - look at precision/recall/F1 and the confusion matrix, and see "
                         "SMOTE on the Data Preprocessing page.", "warning")
     else:
         render_chart(v2.feature_histogram(df_all, bundle["target"], nbins=35, title=f"Distribution of {bundle['target']}",
@@ -289,7 +606,7 @@ def _explore(bundle: dict) -> None:
     if rows:
         show_dataframe(pd.DataFrame(rows).round(3))
         st.caption("IQR rule: values below Q1 − 1.5·IQR or above Q3 + 1.5·IQR are flagged. Flags are hints, not "
-                   "errors — some datasets legitimately contain extreme values.")
+                   "errors - some datasets legitimately contain extreme values.")
     else:
         st.caption("IQR outlier check: no values fall outside [Q1 − 1.5·IQR, Q3 + 1.5·IQR].")
 
@@ -320,7 +637,7 @@ def _explore(bundle: dict) -> None:
                    else "Stratification is off (or not possible for this class distribution), so class proportions may "
                         "differ slightly between train and test.")
     else:
-        st.caption(f"Target `{bundle['target']}` — train mean {np.mean(prev['y_train']):.3f}, test mean "
+        st.caption(f"Target `{bundle['target']}` - train mean {np.mean(prev['y_train']):.3f}, test mean "
                    f"{np.mean(prev['y_test']):.3f}.")
 
     st.markdown("**Next steps:** open the *Data Space Explorer* to visualise this dataset in 2D/3D, pick any "
@@ -338,7 +655,10 @@ def render() -> None:
     if flash:
         st.success(flash)
 
-    tabs = st.tabs(["Active dataset & features", "Built-in datasets", "Upload CSV"])
+    tabs = st.tabs(["Active dataset & features", "Built-in datasets", "Upload CSV", "Generate synthetic"])
+    with tabs[3]:
+        with st.container(border=True):
+            _render_synthetic_tab()
     with tabs[1]:
         with st.container(border=True):
             _render_builtin_tab()

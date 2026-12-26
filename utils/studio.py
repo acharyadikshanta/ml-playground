@@ -1,10 +1,9 @@
-"""Model training wrappers and the universal Visualization Studio.
+"""Model training wrappers and the shared Visualization Studio.
 
-A :class:`Predictor` wraps a fitted scikit-learn compatible estimator together
-with the scaler fitted on the training split, so that predictions can always be
-requested in the **original feature units**.  Every visualization and metric in
-the application goes through this object, which guarantees that plots show
-actual model responses for actual observations.
+:class:`Predictor` wraps a fitted scikit-learn compatible estimator with the
+scaler from the training split, so predictions can always be requested in the
+original feature units. Plots and metrics go through it, so they show the
+actual model response for actual observations.
 """
 
 from __future__ import annotations
@@ -323,7 +322,7 @@ def auto_train(prefix: str, split: dict, train_fn: Callable[[], ModelBundle]) ->
     ds_sig = data_signature(split)
     bundle = st.session_state.get(f"{prefix}_bundle")
     if bundle is None or st.session_state.get(f"{prefix}_ds_sig") != ds_sig:
-        with st.spinner("Training model on the active dataset …"):
+        with st.spinner("Training model on the active dataset ..."):
             bundle = train_fn()
         st.session_state[f"{prefix}_ds_sig"] = ds_sig
     return bundle
@@ -432,7 +431,7 @@ def residual_histogram(y_true, y_pred, title="Residual distribution", height=400
 
 
 def learning_curve_figure(bundle: ModelBundle, prefix: str, cv: int = 5, height: int = 420):
-    """Real learning curve (train vs cross-validation score) for any estimator."""
+    """Learning curve (train vs cross-validation score) for any estimator."""
     from sklearn.base import clone
     from sklearn.model_selection import learning_curve
 
@@ -585,11 +584,11 @@ def _ref_note(bundle: ModelBundle, used: Sequence[int], ref: Optional[np.ndarray
     if d > len(used) and ref is not None:
         others = [j for j in range(d) if j not in used]
         held = ", ".join(f"{bundle.feature_names[j]} = {ref[j]:.3f}" for j in others[:6])
-        more = " …" if len(others) > 6 else ""
+        more = " ..." if len(others) > 6 else ""
         st.caption(
             f"The model was trained on all **{d} features**. This slice varies the selected "
             f"{len(used)} feature(s); the remaining {len(others)} are held at their training median "
-            f"({held}{more}). The model itself is unchanged — it does not imply the model was "
+            f"({held}{more}). The model itself is unchanged - it does not imply the model was "
             "trained on only the plotted features."
         )
     elif d > len(used):
@@ -936,7 +935,7 @@ def studio_3d(bundle: ModelBundle, key_prefix: str) -> None:
     _ref_note(bundle, [x_idx, y_idx], ref)
     st.caption("The surface is the model's prediction while the two chosen features vary (other features "
                "at the training median). Red vertical stems connect each test observation to the model's "
-               "actual full-feature prediction — their length is that observation's error.")
+               "actual full-feature prediction - their length is that observation's error.")
     render_chart(fig, key=f"{key_prefix}_3d_{view[:6]}_{x_idx}_{y_idx}_{cam_n}")
 
 

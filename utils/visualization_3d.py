@@ -1,10 +1,10 @@
 """Reusable 3D interactive visualization builders (Plotly).
 
-All 3D views are genuine 3D plots built from actual observations or actual
-model predictions.  Models trained on more than three features are *sliced*:
-three chosen features vary over a 3D grid while every other feature is held at
-a fixed reference value (median by default).  The model itself is never
-retrained and callers clearly display the reference values.
+All views are 3D plots built from actual observations or model predictions.
+Models trained on more than three features are *sliced*: three chosen features
+vary over a 3D grid while every other feature is held at a fixed reference
+value (median by default). The model is not retrained and callers display the
+reference values.
 """
 
 from __future__ import annotations
@@ -107,7 +107,7 @@ def scatter_3d(
     height: int = 660,
     camera: Optional[dict] = None,
 ) -> go.Figure:
-    """Genuine interactive 3D scatter: rotate, zoom, pan and hover."""
+    """Interactive 3D scatter: rotate, zoom, pan and hover."""
     colors = colors or PALETTE
     df = df.reset_index(drop=True)
     x = df[x_col].to_numpy(dtype=float)
@@ -118,7 +118,6 @@ def scatter_3d(
         train_mask = np.zeros(n, dtype=bool)
     train_mask = np.asarray(train_mask, dtype=bool)
 
-    # Hover text with all relevant feature values.
     cols = list(dict.fromkeys([x_col, y_col, z_col] + list(extra_hover_cols)))
     hover = []
     for i, (_, row) in enumerate(df.iterrows()):
@@ -262,7 +261,6 @@ def prediction_regions_3d(
     ref_values = np.asarray(ref_values, dtype=float).copy()
     d = X_all.shape[1]
 
-    # Axis ranges from actual data.
     axes = []
     for j in (d0, d1, d2):
         lo, hi = float(np.min(X_all[:, j])), float(np.max(X_all[:, j]))

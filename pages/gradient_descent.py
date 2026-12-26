@@ -1,4 +1,4 @@
-"""Gradient Descent Playground — animate real optimization on a real cost surface.
+"""Gradient Descent Playground - animate real optimization on a real cost surface.
 
 Every number and point on this page comes from executing the gradient-descent
 update rule on the active dataset:
@@ -105,7 +105,7 @@ def _line_chart(st: dict, k: int) -> go.Figure:
     ols_w, ols_b = st["ols"]
     fig.add_trace(go.Scatter(x=xs, y=ols_w * xs + ols_b, mode="lines", name="OLS optimum",
                              line=dict(color="#111827", width=1.8, dash="dash")))
-    fig.update_layout(title=f"Current regression line — {st['method']}, epoch {k}",
+    fig.update_layout(title=f"Current regression line - {st['method']}, epoch {k}",
                       xaxis_title=st["feature"], yaxis_title=st["target"], height=430,
                       legend=dict(orientation="h", y=1.04, x=0.5, xanchor="center", yanchor="bottom"))
     return fig
@@ -166,7 +166,7 @@ def _cost_vs_weight_chart(st: dict, k: int) -> go.Figure:
     w_grid = np.linspace(st["grid_w"][0], st["grid_w"][-1], 240)
     cost_w = np.mean((w_grid[:, None] * st["x"][None, :] + b - st["y"][None, :]) ** 2, axis=1) / 2.0
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=w_grid, y=cost_w, mode="lines", name=f"J(w, b={b:.3f}) — slice at current b",
+    fig.add_trace(go.Scatter(x=w_grid, y=cost_w, mode="lines", name=f"J(w, b={b:.3f}) - slice at current b",
                              line=dict(color=PALETTE[0], width=3)))
     if _finite(res.cost_history[k]):
         fig.add_trace(go.Scatter(x=[w], y=[res.cost_history[k]], mode="markers+text",
@@ -239,12 +239,12 @@ def _render_step(state: dict, k: int, inside_fragment: bool) -> None:
         ("Current w", f"{w:.4f}", "Weight (slope)"),
         ("Current b", f"{b:.4f}", "Bias (intercept)"),
         ("Cost J(w, b)", f"{cost:.6g}" if _finite(cost) else "∞ / diverged", "½ · mean squared error on the training data"),
-        ("Best cost seen", f"{_grad_trace_line(costs):.6g}" if _finite(_grad_trace_line(costs)) else "—"),
+        ("Best cost seen", f"{_grad_trace_line(costs):.6g}" if _finite(_grad_trace_line(costs)) else "-"),
     ]
     metric_row(cards)
     if not _finite(w) or not _finite(b) or not _finite(cost):
         callout("The parameters diverged (cost became infinite/NaN). The learning rate is too large for "
-                "this feature scale — press Reset and try a smaller learning rate.", "error")
+                "this feature scale - press Reset and try a smaller learning rate.", "error")
 
     p1, p2 = st.columns(2)
     with p1:
@@ -374,7 +374,7 @@ def _player() -> None:
             step += 1
         else:
             st.session_state.gd_playing = False
-        st.caption(f"Playing at {speed} steps/second — press **Pause** to stop, or scrub with Single Step.")
+        st.caption(f"Playing at {speed} steps/second - press **Pause** to stop, or scrub with Single Step.")
     elif step >= total:
         st.caption("Finished. Press **Replay** to animate from the initial parameters, or **Reset** and "
                    "step through manually.")
@@ -386,7 +386,7 @@ def render() -> None:
     page_header(
         "Gradient Descent",
         "The optimization engine behind most of machine learning. Watch real gradient-descent updates "
-        "move (w, b) downhill on the cost surface for Batch, Stochastic and Mini-Batch variants — "
+        "move (w, b) downhill on the cost surface for Batch, Stochastic and Mini-Batch variants - "
         "step by step, with the actual gradients shown at every iteration.",
     )
 
@@ -474,7 +474,7 @@ def render() -> None:
         ("Parameter updates", f"{res.n_updates:,}"),
         ("Final cost J", f"{final_cost:.6g}" if _finite(final_cost) else "∞ / diverged"),
         ("OLS minimum cost", f"{ols_cost:.6g}"),
-        ("Best cost reached", f"{opt_cost:.6g}" if _finite(opt_cost) else "—"),
+        ("Best cost reached", f"{opt_cost:.6g}" if _finite(opt_cost) else "-"),
         ("Converged", "Yes" if res.converged else ("Diverged" if not _finite(final_cost) else "Not yet")),
     ])
 
@@ -488,7 +488,7 @@ def render() -> None:
         st.markdown("Run all three variants with the **same** initial parameters, learning rate, epochs "
                     "and data, then compare how each one descends.")
         if st.button("Run comparison", key="gd_compare", type="primary"):
-            with st.spinner("Running Batch, SGD and Mini-Batch …"):
+            with st.spinner("Running Batch, SGD and Mini-Batch ..."):
                 rows, curves = [], {}
                 for kind in METHODS:
                     r = _run_gd(kind, x_tr, y_tr, float(lr), int(iters), int(batch_size),
@@ -525,7 +525,7 @@ def render() -> None:
                 df[col] = pd.to_numeric(df[col], errors="coerce").round(5)
             show_dataframe(df)
             st.caption("Batch GD takes one smooth but expensive step per epoch (full dataset per update). "
-                       "SGD takes one noisy step per training example, Mini-Batch one step per small batch — "
+                       "SGD takes one noisy step per training example, Mini-Batch one step per small batch - "
                        "far more parameter updates for the same number of epochs, with more oscillation.")
         else:
             st.info("Press **Run comparison** to compute all three variants.")
@@ -617,7 +617,7 @@ def render() -> None:
             show_dataframe(df)
             if lr_res["kind"] == "auto":
                 st.markdown(
-                    f"- **Too small (0.05/λmax):** the cost decreases monotonically but very slowly — "
+                    f"- **Too small (0.05/λmax):** the cost decreases monotonically but very slowly - "
                     f"after {lr_res['iters']} iterations it is still far from the minimum.\n"
                     f"- **Just right (1/λmax):** for a quadratic cost this is the optimal fixed step; it "
                     f"jumps straight to the minimum in one step along each eigen-direction.\n"
@@ -630,7 +630,7 @@ def render() -> None:
                     "presets.")
 
     explanation(r"""
-### Gradient Descent — the mathematics on this page
+### Gradient Descent - the mathematics on this page
 
 **Model.** $\hat{y}_i = w x_i + b$ for one feature.
 
@@ -655,7 +655,7 @@ b \leftarrow b - \alpha\,\frac{\partial J}{\partial b}$$
 | Mini-Batch GD | a random batch of size $B$ | $\lceil m/B \rceil$ |
 
 Batch GD gives the exact gradient (smooth, deterministic curves). SGD and Mini-Batch use noisy
-estimates — one example or one batch — so they are much cheaper per update but jitter around the minimum.
+estimates - one example or one batch - so they are much cheaper per update but jitter around the minimum.
 
 **Why the two curves look like parabolas.** For fixed $b$, $J$ is a convex quadratic in $w$;
 for fixed $w$ it is a convex quadratic in $b$. Over $(w,b)$ it is a convex paraboloid
@@ -664,7 +664,7 @@ $$H = \frac1m \begin{bmatrix}\sum x_i^2 & \sum x_i \\ \sum x_i & m\end{bmatrix}$
 Its largest eigenvalue $\lambda_{\max}$ controls the algorithm: gradient descent converges for
 $0 < \alpha < 2/\lambda_{\max}$. Small $\alpha$ → many tiny steps; $\alpha \approx 1/\lambda_{\max}$ →
 fastest stable convergence; $\alpha > 2/\lambda_{\max}$ → each step overshoots the minimum and the
-parameters/cost diverge. Feature scaling changes $\lambda_{\max}$ — that is why unscaled features may need
+parameters/cost diverge. Feature scaling changes $\lambda_{\max}$ - that is why unscaled features may need
 a very small learning rate.
 
 **The minimum** is the ordinary least-squares solution where both partial derivatives are zero.

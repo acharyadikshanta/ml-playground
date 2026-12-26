@@ -1,14 +1,8 @@
-"""Global state, dataset management and persistent-widget helpers.
+"""Shared app state: active dataset, split/scaling config and persisted widgets.
 
-This module is the single source of truth for:
-
-* the shared dataset (built-in, uploaded CSV or derived) used by every page,
-* the shared train/test/scaling configuration,
-* lightweight persistence of page-level widget values across page switches.
-
-Streamlit clears widget state when a widget disappears from the page, so every
-interactive control on an algorithm page is mirrored into a ``p_*`` key through
-the wrappers in this module.  Navigating away and back restores the values.
+Streamlit drops a widget's state when the widget is not rendered on a run.
+The wrappers here mirror each value into a ``p_*`` session key so page
+controls keep their values when navigating away and back.
 """
 
 from __future__ import annotations
@@ -48,13 +42,15 @@ DEFAULT_STATE: dict = {
     "task_dataset_labels": {},  # task -> last active selector label for that task
     "data_config": dict(DEFAULT_DATA_CONFIG),
     "current_page": "Dashboard",
-    "theme": "Light",
+    "theme": "Dark",
     "completed_topics": set(),
     "trained_models": {},
     "comparison_results": None,
     "preprocessing_config": {},
     "preprocessed_bundle": None,
-    "dark_theme": False,
+    "dark_theme": True,
+    "dataset_metadata": {},
+    "synth_last": None,
 }
 
 
@@ -132,6 +128,16 @@ def builtin_label(task: str, name: str) -> str:
     return f"{task} · {name}"
 
 
+def custom_dataset_label(name: str, entry: Optional[dict] = None) -> str:
+    """Selector label for a registered custom/synthetic dataset."""
+    if entry is None:
+        entry = st.session_state.get("custom_datasets", {}).get(name, {})
+    meta = entry.get("metadata") if isinstance(entry, dict) else None
+    if isinstance(meta, dict) and meta.get("kind") == "synthetic":
+        return f"Synthetic · {name}"
+    return f"Custom · {name}"
+
+
 def get_dataset_options(task: Optional[str] = None) -> list[str]:
     """Labels for the shared dataset selector (built-ins + custom datasets)."""
     options: list[str] = []
@@ -141,7 +147,7 @@ def get_dataset_options(task: Optional[str] = None) -> list[str]:
         options += [builtin_label("Classification", n) for n in CLASSIFICATION_DATASETS]
     for name, entry in st.session_state.get("custom_datasets", {}).items():
         if task is None or entry["task"] == task:
-            options.append(f"Custom · {name}")
+            options.append(custom_dataset_label(name, entry))
     return options
 
 
@@ -152,21 +158,22 @@ def current_dataset_label() -> Optional[str]:
     if not name:
         return None
     if source == "custom":
-        return f"Custom · {name}"
+        return custom_dataset_label(name, {"metadata": st.session_state.get("dataset_metadata")})
     return builtin_label(task, name)
 
 
 def activate_dataset_label(label: str) -> None:
     """Make a dataset (identified by its selector label) the shared dataset."""
     custom = st.session_state.get("custom_datasets", {})
-    if label.startswith("Custom · "):
-        name = label[len("Custom · "):]
-        entry = custom.get(name)
-        if entry is None:
+    for prefix in ("Custom · ", "Synthetic · "):
+        if label.startswith(prefix):
+            name = label[len(prefix):]
+            entry = custom.get(name)
+            if entry is None:
+                return
+            set_dataframe(entry["df"], name, entry["target"], entry["features"],
+                          entry["task"], source="custom", metadata=entry.get("metadata"))
             return
-        set_dataframe(entry["df"], name, entry["target"], entry["features"],
-                      entry["task"], source="custom")
-        return
     if "·" in label:
         task_part, name = [p.strip() for p in label.split("·", 1)]
         task = "Regression" if task_part.lower().startswith("reg") else "Classification"
@@ -187,6 +194,7 @@ def set_dataframe(
     features: list,
     task: str,
     source: str = "builtin",
+    metadata: Optional[dict] = None,
 ) -> None:
     """Store the shared dataset selection in session state."""
     features = [f for f in features if f in df.columns and f != target]
@@ -196,7 +204,8 @@ def set_dataframe(
     st.session_state.feature_columns = features
     st.session_state.task_type = task
     st.session_state.dataset_source = source
-    label = f"Custom · {name}" if source == "custom" else builtin_label(task, name)
+    st.session_state.dataset_metadata = dict(metadata or {})
+    label = custom_dataset_label(name, {"metadata": metadata}) if source == "custom" else builtin_label(task, name)
     labels = st.session_state.get("task_dataset_labels")
     if not isinstance(labels, dict):
         labels = {}
@@ -205,12 +214,14 @@ def set_dataframe(
 
 
 def add_custom_dataset(
-    df: pd.DataFrame, name: str, target: str, features: list, task: str
+    df: pd.DataFrame, name: str, target: str, features: list, task: str,
+    metadata: Optional[dict] = None,
 ) -> None:
-    """Register an uploaded/derived DataFrame and make it the shared dataset."""
-    entry = {"df": df.copy(), "target": target, "features": list(features), "task": task}
+    """Register an uploaded/synthetic DataFrame and make it the shared dataset."""
+    entry = {"df": df.copy(), "target": target, "features": list(features), "task": task,
+             "metadata": dict(metadata or {})}
     st.session_state.custom_datasets[name] = entry
-    set_dataframe(df, name, target, features, task, source="custom")
+    set_dataframe(df, name, target, features, task, source="custom", metadata=metadata)
 
 
 def get_data_config() -> dict:
@@ -274,6 +285,7 @@ def get_data_bundle(include_raw_frame: bool = True) -> Optional[dict]:
         "df": df[features + [target]].copy() if include_raw_frame else df,
         "n_rows": len(X),
         "n_features": X.shape[1],
+        "metadata": dict(st.session_state.get("dataset_metadata") or {}),
     }
     return bundle
 
@@ -518,5 +530,5 @@ def p_set(key: str, value: Any) -> None:
 
 
 def go_to(page: str) -> None:
-    """Callback: switch the active page (used by navigation buttons/cards)."""
-    st.session_state.current_page = page
+    """Callback: request a page switch via the central navigation in app.py."""
+    st.session_state["nav_target"] = page

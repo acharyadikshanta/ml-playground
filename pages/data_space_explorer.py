@@ -1,7 +1,7 @@
-"""Data Space Explorer — interactive 2D/3D exploration of any dataset.
+"""Data Space Explorer - interactive 2D/3D exploration of any dataset.
 
-This page is completely independent of model training: every view is built
-from the actual observations stored in the shared dataset manager.
+This page does not train models; every view is built from the observations
+stored in the shared dataset manager.
 """
 
 from __future__ import annotations
@@ -254,7 +254,7 @@ def _tab_2d(bundle: dict, df_full: pd.DataFrame, num_features: list) -> None:
             row = df.iloc[int(highlight)]
             detail = pd.DataFrame({"Value": [row[c] for c in df.columns]},
                                   index=list(df.columns))
-            st.markdown(f"**Selected observation — row #{int(highlight)}**")
+            st.markdown(f"**Selected observation - row #{int(highlight)}**")
             show_dataframe(detail)
         else:
             st.markdown("**Selected observation**")
@@ -335,7 +335,7 @@ def _tab_3d(bundle: dict, df_full: pd.DataFrame, num_features: list) -> None:
     if highlight is not None and 0 <= int(highlight) < len(df):
         row = df.iloc[int(highlight)]
         detail = pd.DataFrame({"Value": [row[c] for c in df.columns]}, index=list(df.columns))
-        with st.expander(f"Selected observation — row #{int(highlight)}", expanded=True):
+        with st.expander(f"Selected observation - row #{int(highlight)}", expanded=True):
             show_dataframe(detail)
 
 
@@ -347,7 +347,7 @@ def _tab_reduction(bundle: dict, num_features: list) -> None:
 
     st.markdown(
         "Project the **original feature space** (all selected features) into 2 or 3 dimensions. "
-        "The projections are computed from real data — no model is trained."
+        "The projections are computed from real data - no model is trained."
     )
     c1, c2, c3, c4 = st.columns(4)
     with c1:
@@ -385,7 +385,7 @@ def _tab_reduction(bundle: dict, num_features: list) -> None:
             import umap  # noqa: F401
             st.success("UMAP is installed.")
         except Exception:
-            st.info("UMAP is not installed. Run `pip install umap-learn` to enable it — PCA and t-SNE "
+            st.info("UMAP is not installed. Run `pip install umap-learn` to enable it - PCA and t-SNE "
                     "remain fully available.")
 
     if not features:
@@ -416,7 +416,7 @@ def _tab_reduction(bundle: dict, num_features: list) -> None:
             return
 
     try:
-        with st.spinner(f"Computing {method} {dims} projection on {len(idx)} rows …"):
+        with st.spinner(f"Computing {method} {dims} projection on {len(idx)} rows ..."):
             res = _compute_projection(
                 np.ascontiguousarray(Xf), method, n_components, float(perplexity),
                 float(learning_rate) if learning_rate != "auto" else -1.0, int(max_iter),
@@ -469,11 +469,11 @@ def _tab_reduction(bundle: dict, num_features: list) -> None:
         st.success(
             f"PCA explained variance: " + " · ".join(
                 f"{labels_[i]} = {evr[i] * 100:.2f}%" for i in range(len(evr))
-            ) + f" — total {evr.sum() * 100:.2f}% retained in {len(evr)} component(s)."
+            ) + f" - total {evr.sum() * 100:.2f}% retained in {len(evr)} component(s)."
         )
     else:
         axis_labels = labels_
-        st.info(f"{method} axes have no physical units — distances reflect {method}'s own objective "
+        st.info(f"{method} axes have no physical units - distances reflect {method}'s own objective "
                 "(t-SNE preserves local neighbourhoods; UMAP balances local and global structure).")
 
     title = f"{method} {dims} projection · {len(idx)} rows · {len(features)} features"
@@ -503,7 +503,7 @@ def _tab_reduction(bundle: dict, num_features: list) -> None:
         render_chart(fig, key=f"dr_{method}_3d")
     st.caption(
         f"Reduced-dimension view computed from **{len(features)} original features** "
-        f"({', '.join(features[:6])}{'…' if len(features) > 6 else ''}); hover shows all original values."
+        f"({', '.join(features[:6])}{'...' if len(features) > 6 else ''}); hover shows all original values."
     )
 
     if method == "PCA" and res.get("loadings") is not None:
@@ -573,7 +573,6 @@ def _tab_distributions(bundle: dict, df_full: pd.DataFrame, num_features: list) 
                                            height=340)
         render_chart(fig_bar, key="dist_bar")
     with right:
-        # summary statistics by class / overall
         if is_clf:
             stats = df_full.groupby(df_full[target].astype(str))[feature].agg(
                 ["count", "mean", "std", "min", "median", "max"]).round(3)
@@ -694,7 +693,7 @@ def _tab_density(bundle: dict, df_full: pd.DataFrame, num_features: list) -> Non
                "proportional to the number of observations in that bin.")
 
     section("3D binned feature–target surface",
-            "Average target value per 2D feature bin, drawn as a genuine 3D surface.")
+            "Average target value per 2D feature bin, drawn as a 3D surface.")
     t1, t2, t3 = st.columns(3)
     with t1:
         sx = p_selectbox("Surface X feature", num_features, key="surf_x", default=num_features[0])
@@ -746,7 +745,7 @@ def _tab_density(bundle: dict, df_full: pd.DataFrame, num_features: list) -> Non
 def render() -> None:
     page_header(
         "Data Space Explorer",
-        "Explore any dataset directly in 2D and 3D — no model training involved. Select two or three "
+        "Explore any dataset directly in 2D and 3D - no model training involved. Select two or three "
         "features, rotate and zoom real observations, reveal class structure with centroids and density "
         "contours, and project high-dimensional data with PCA, t-SNE or UMAP.",
     )
@@ -767,7 +766,6 @@ def render() -> None:
                  "features in the Dataset Explorer.")
         return
 
-    # explorer-level sampling and split controls
     n = len(df_full)
     with st.container(border=True):
         c1, c2, c3, c4 = st.columns([1.6, 1, 1, 1.4])
@@ -792,7 +790,7 @@ def render() -> None:
                           strat=pd.Series(strat) if strat is not None else None)
     df_view = df_full.iloc[idx].reset_index(drop=True)
     st.caption(f"Displaying **{len(df_view)}** of {n} rows.  Features: "
-               + ", ".join(f"`{f}`" for f in num_features[:10]) + (" …" if len(num_features) > 10 else ""))
+               + ", ".join(f"`{f}`" for f in num_features[:10]) + (" ..." if len(num_features) > 10 else ""))
 
     tabs = st.tabs(["2D Explorer", "3D Explorer", "Dimensionality Reduction", "Distributions",
                     "Relationships", "3D Density & Surfaces"], key="dse_tabs", default="2D Explorer")

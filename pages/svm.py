@@ -1,4 +1,4 @@
-"""Support Vector Machine — margins, support vectors, kernels and decision regions."""
+"""Support Vector Machine - margins, support vectors, kernels and decision regions."""
 
 from __future__ import annotations
 
@@ -156,7 +156,6 @@ def _margin_view(bundle, key_prefix: str) -> None:
     else:
         support_scaled = support_raw
 
-    # Scatter: all training points
     for c in range(len(cnames)):
         m = bundle.y_train == c
         fig.add_trace(go.Scatter(x=bundle.X_train[m, ix], y=bundle.X_train[m, iy], mode="markers",
@@ -179,7 +178,6 @@ def _margin_view(bundle, key_prefix: str) -> None:
                                          marker=dict(size=13, color=v2.PALETTE[c % len(v2.PALETTE)],
                                                      symbol="circle-open", line=dict(width=2.5)),
                                          hovertemplate=f"support vector<br>{fx}: %{{x:.3f}}<br>{fy}: %{{y:.3f}}<extra></extra>"))
-    # Contours of the decision value
     fig.add_trace(go.Contour(x=xs, y=ys, z=Z, showscale=False, opacity=0.45, ncontours=18,
                              colorscale="RdBu", contours=dict(coloring="heatmap", showlabels=False),
                              hoverinfo="skip", name="decision value"))
@@ -214,7 +212,7 @@ def _margin_view(bundle, key_prefix: str) -> None:
     ])
     if len(cnames) == 2:
         st.caption("The **decision boundary** is where w·x + b = 0; the two **dashed lines** are the margins "
-                   "w·x + b = ±1. The **circled** points are the support vectors — the observations that lie on "
+                   "w·x + b = ±1. The **circled** points are the support vectors - the observations that lie on "
                    "or inside the margin and alone determine the boundary. Points beyond the margin do not "
                    "affect the solution, which is why SVM is robust to far-away points.")
     sv_counts = pd.DataFrame({"Class": cnames,
@@ -239,7 +237,7 @@ def _kernel_compare(bundle, key_prefix: str) -> None:
     if run or "svm_cmp_res" not in st.session_state or st.session_state["svm_cmp_res"].get("kind") != which:
         rows = []
         kernels = ["linear", "poly", "rbf", "sigmoid"]
-        with st.spinner("Training comparison models …"):
+        with st.spinner("Training comparison models ..."):
             if which.startswith("Kernels"):
                 for k in kernels:
                     m = SVC(C=float(est.C), kernel=k, gamma=est.gamma, degree=int(est.degree),
@@ -281,7 +279,7 @@ def _kernel_compare(bundle, key_prefix: str) -> None:
                           legend=dict(orientation="h", y=1.02, x=0.5, xanchor="center"))
         render_chart(fig, key=f"{key_prefix}_svm_c_curve")
     show_dataframe(df.round(4))
-    st.caption("**Reading the table.** Linear: straight boundary in the (scaled) feature space — fast, "
+    st.caption("**Reading the table.** Linear: straight boundary in the (scaled) feature space - fast, "
                "interpretable, underfits non-linear data. RBF: similarity to support vectors, controlled by γ "
                "(large γ = wiggly, local boundary; small γ = smooth, almost linear). Polynomial: degree d "
                "interactions, controlled by degree and coef0. Sigmoid: tanh kernel, rarely the best on tabular "
@@ -291,7 +289,7 @@ def _kernel_compare(bundle, key_prefix: str) -> None:
 
 def render() -> None:
     page_header(
-        "Support Vector Machine",
+        "Support Vector Machine (SVM)",
         "Find the boundary with the widest possible margin. Explore how the kernel, C, γ and the "
         "polynomial degree reshape the decision surface, where the support vectors sit, and what the "
         "margin looks like in 2D and 3D.",
@@ -348,12 +346,12 @@ def render() -> None:
                   extras={"target": split["bundle"]["target"], "kernel": kernel})
 
     clicked = training_panel("svm_train", "Train SVM",
-                             note="SVM training solves a convex quadratic programme — deterministic for a fixed "
+                             note="SVM training solves a convex quadratic programme - deterministic for a fixed "
                                   "random state. The calibrated probabilities are fitted on the same training split.")
     if clicked or st.session_state.get("svm_bundle") is None or \
             st.session_state.get("svm_ds_sig") != data_signature(split):
         try:
-            with st.spinner("Training SVM …"):
+            with st.spinner("Training SVM ..."):
                 train()
             st.session_state["svm_ds_sig"] = data_signature(split)
         except Exception as exc:
@@ -364,7 +362,7 @@ def render() -> None:
     stale_notice(bundle, full_sig)
     est, svc = _svc_parts(bundle)
     if bundle.metrics["accuracy"] < 0.5:
-        callout("This kernel/parameter combination scores below chance on the test split — try another kernel "
+        callout("This kernel/parameter combination scores below chance on the test split - try another kernel "
                 "(rbf or linear), a different C, or check γ.", "warning")
 
     section("Results", "Metrics on the test split, then the 2D/3D Visualization Studio and SVM-specific views.")
@@ -378,7 +376,7 @@ def render() -> None:
 
 **The maximum-margin idea.** A linear SVM looks for the hyperplane
 $$w^\top x + b = 0$$
-that separates the two classes with the **largest margin** — the widest "street" around the boundary that
+that separates the two classes with the **largest margin** - the widest "street" around the boundary that
 contains no training points. The margin width is $\frac{2}{\lVert w\rVert}$, so maximising the margin is
 minimising $\tfrac12\lVert w\rVert^2$.
 
@@ -394,7 +392,7 @@ $$\min_{w,b}\ \tfrac12\lVert w\rVert^2 + C\sum_{i=1}^{m}\max\!\big(0,\ 1 - y_i(w
 - **C** controls the trade-off: small C → wide margin, more tolerated violations (more regularisation);
   large C → narrow margin, nearly hard-margin behaviour, risk of overfitting.
 - **Support vectors** are the points with $\xi_i > 0$ or on the margin ($y_i(w^\top x_i+b)=1$). Removing any
-  other point leaves the boundary unchanged — the SVM solution is *sparse*.
+  other point leaves the boundary unchanged - the SVM solution is *sparse*.
 - Points with $0< y_i f(x_i) <1$ are margin violators (inside the street); $y_i f(x_i) < 0$ are
   misclassified.
 

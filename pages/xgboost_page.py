@@ -1,4 +1,4 @@
-"""XGBoost — gradient boosting explained through losses, rounds and decision regions."""
+"""XGBoost - gradient boosting explained through losses, rounds and decision regions."""
 
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ def _use_best_round(bundle, best_round: int, key_prefix: str) -> None:
     ])
     st.caption("The loss curves above were computed on a validation split carved out of the **training** data, so "
                "choosing a stopping round from them does not peek at the test set. The accuracy card then applies "
-               "that round choice to the test set through `iteration_range` — no retraining.")
+               "that round choice to the test set through `iteration_range` - no retraining.")
 
 
 def _progression_tab(bundle, key_prefix: str) -> None:
@@ -154,7 +154,7 @@ def _loss_tab(bundle, key_prefix: str) -> None:
     with c2:
         st.markdown("**Training vs validation loss per boosting round.** A validation split (stratified 20%) is "
                     "held out of the *training* data; the test split is never touched. Watch where validation loss "
-                    "stops falling — that is where early stopping would cut the ensemble.")
+                    "stops falling - that is where early stopping would cut the ensemble.")
     with c3:
         run = st.button("Run loss experiment", key="xgb_exp", type="primary", width="stretch")
     from sklearn.metrics import log_loss, accuracy_score
@@ -171,7 +171,7 @@ def _loss_tab(bundle, key_prefix: str) -> None:
                 stratify=bundle.y_train if np.bincount(bundle.y_train.astype(int)).min() >= 2 else None)
         except Exception:
             X_fit, X_val, y_fit, y_val = train_test_split(Xtr, bundle.y_train, test_size=0.2, random_state=42)
-        with st.spinner("Boosting and recording train/validation loss …"):
+        with st.spinner("Boosting and recording train/validation loss ..."):
             for lr in sorted(float(v) for v in lrs):
                 params = _xgb_params(meta, n_classes)
                 params.update(learning_rate=lr)
@@ -214,7 +214,7 @@ def _loss_tab(bundle, key_prefix: str) -> None:
     st.caption(f"Validation split: {res['n_val']} rows held out of the {res['n_train_fit'] + res['n_val']} training rows. "
                "Larger η drops the loss faster per round but can overshoot and overfit sooner; smaller η needs more "
                "rounds for the same fit and usually generalises a little better. The star marks the round with the "
-               "lowest validation loss — early stopping keeps the model at that round. The last column lets you compare "
+               "lowest validation loss - early stopping keeps the model at that round. The last column lets you compare "
                "the validation-selected round against the full model shown on this page (trained on all training rows "
                "for the number of rounds you chose).")
     if len(rows) == 1:
@@ -263,7 +263,7 @@ def render() -> None:
                                 "needs more rounds, generalises better. Large η → faster fitting, higher overfitting risk.")
         with c3:
             max_depth = p_slider("Max tree depth", 1, 12, key="xgb_max_depth", default=4, step=1,
-                                 help="Depth of each boosted tree (each tree is usually shallow — depth 3–6).")
+                                 help="Depth of each boosted tree (each tree is usually shallow - depth 3–6).")
         with c4:
             subsample = p_slider("Row subsample", 0.1, 1.0, key="xgb_subsample", default=1.0, step=0.05,
                                  help="Fraction of training rows sampled for growing each tree (< 1 adds randomness, "
@@ -280,7 +280,7 @@ def render() -> None:
                                  help="Lasso-style sparsity on leaf weights (many leaves driven to zero).")
         with d4:
             gamma = p_slider("Min split loss (gamma)", 0.0, 10.0, key="xgb_gamma", default=0.0, step=0.1,
-                             help="A split is only made if its loss reduction (gain) exceeds gamma — a pre-pruning knob.")
+                             help="A split is only made if its loss reduction (gain) exceeds gamma - a pre-pruning knob.")
         e1, e2, e3 = st.columns(3)
         with e1:
             min_child_weight = p_slider("Min child weight", 0.1, 20.0, key="xgb_min_child_weight", default=1.0,
@@ -311,7 +311,7 @@ def render() -> None:
     if clicked or st.session_state.get("xgb_bundle") is None or \
             st.session_state.get("xgb_ds_sig") != data_signature(split):
         try:
-            with st.spinner("Boosting trees …"):
+            with st.spinner("Boosting trees ..."):
                 train()
             st.session_state["xgb_ds_sig"] = data_signature(split)
         except Exception as exc:
@@ -343,7 +343,7 @@ def render() -> None:
     explanation(r"""
 ### XGBoost (Extreme Gradient Boosting)
 
-**The model — an additive ensemble of trees.**
+**The model - an additive ensemble of trees.**
 $$\hat{y}_i = \sum_{k=1}^{K} \eta\, f_k(x_i), \qquad f_k \in \mathcal{F}$$
 where each $f_k$ is a regression tree with $T$ leaves and leaf weights $w_1,\dots,w_T$, and $K$ = `n_estimators`,
 $\eta$ = `learning_rate`. Trees are added **sequentially**: $f_k$ is chosen to correct the mistakes made by
@@ -352,7 +352,7 @@ $f_1+\dots+f_{k-1}$.
 **Regularised objective.**
 $$\mathcal{L} = \sum_{i=1}^{n} l\big(y_i, \hat{y}_i\big) + \sum_{k=1}^{K}\Omega(f_k),
 \qquad \Omega(f) = \gamma T + \tfrac12\lambda\lVert w\rVert^2 + \alpha\lVert w\rVert_1$$
-$l$ is the loss (log-loss for classification: $l = -\log p_{y_i}$), $\Omega$ penalises complex trees —
+$l$ is the loss (log-loss for classification: $l = -\log p_{y_i}$), $\Omega$ penalises complex trees -
 $\gamma$ per leaf (pre-pruning), $\lambda$ (L2) and $\alpha$ (L1) on leaf weights.
 
 **Second-order Taylor expansion.** At round $k$ with current prediction $\hat{y}^{(k-1)}$:
@@ -361,7 +361,7 @@ where the **gradient** and **Hessian** of the loss per observation are
 $$g_i = \frac{\partial l}{\partial \hat{y}}\Big|_{\hat{y}^{(k-1)}}, \qquad h_i = \frac{\partial^2 l}{\partial \hat{y}^2}\Big|_{\hat{y}^{(k-1)}}$$
 For logistic loss with $p_i = \sigma(\hat{y}_i)$: $g_i = p_i - y_i$ and $h_i = p_i(1-p_i)$. For
 multiclass softmax, each class $c$ has $g_{i,c} = p_{i,c} - \mathbb{1}[y_i = c]$ and $h_{i,c} = p_{i,c}(1-p_{i,c})$.
-Unlike plain gradient boosting (which uses only $g_i$), the Hessian gives a Newton step — a per-leaf
+Unlike plain gradient boosting (which uses only $g_i$), the Hessian gives a Newton step - a per-leaf
 optimal weight and a curvature-aware split score.
 
 **Optimal leaf weight and split gain.** For a leaf containing the set $I$ of observations, minimising the
@@ -377,7 +377,7 @@ A split is only kept if $\text{Gain} > 0$. This is the exact quantity the tree b
   Small $\eta$ (e.g. 0.01–0.1) means each tree only nudges the prediction → more rounds needed, usually
   better generalisation; large $\eta$ learns faster but risks oscillation and overfitting.
 - `subsample` < 1 draws a random fraction of rows per tree, `colsample_bytree` < 1 a random fraction of
-  features — both add randomness and decorrelate trees.
+  features - both add randomness and decorrelate trees.
 - `min_child_weight` is the minimum Hessian sum $\sum h_i$ in a child; large values avoid splits that rely
   on very few (or very uncertain) observations.
 - `max_depth` limits tree size (boosted trees are typically shallow, 3–6).
@@ -387,7 +387,7 @@ from a very simple model (e.g. a constant) and adds weak learners sequentially, 
 still wrong. With enough rounds and small $\eta$, the additive model can represent complex, non-linear
 functions while the regularisation terms keep variance under control. The price: trees are fitted
 **sequentially** (harder to parallelise than bagging) and overfitting is controlled mainly by
-`n_estimators`, `learning_rate` and the regularisation terms — hence the validation-loss curve and
+`n_estimators`, `learning_rate` and the regularisation terms - hence the validation-loss curve and
 early stopping shown in the loss tab.
 
 **Reading the boosting loss curves.** In the *Train vs validation loss* tab the model is fitted on a

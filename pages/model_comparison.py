@@ -1,4 +1,4 @@
-"""Model Comparison Studio — train many algorithms on one identical split and compare them."""
+"""Model Comparison Studio - train many algorithms on one identical split and compare them."""
 
 from __future__ import annotations
 
@@ -224,7 +224,7 @@ def _leaderboard_tab(res: dict, metric_label: str) -> None:
         ("Training rows", f"{len(res['y_train']):,}"),
         ("Test rows", f"{len(res['y_test']):,}"),
         (f"Best {metric_label}", f"{best_name}"),
-        (f"Best {metric_label} value", f"{best_val:.4f}" if np.isfinite(best_val) else "—"),
+        (f"Best {metric_label} value", f"{best_val:.4f}" if np.isfinite(best_val) else "-"),
     ])
     fig = go.Figure(go.Bar(
         x=vals, y=names, orientation="h",
@@ -236,7 +236,6 @@ def _leaderboard_tab(res: dict, metric_label: str) -> None:
                       margin=dict(l=160, r=60, t=70, b=50))
     render_chart(fig, key="comp_metric_bar")
 
-    # winners per metric
     win_rows = []
     for label, mkey in metric_map.items():
         lower_m = mkey in LOWER_IS_BETTER
@@ -282,7 +281,7 @@ def _reg_slice_2d(pipe: Pipeline, res: dict, ix: int, iy: int, name: str) -> go.
                              marker=dict(size=7, color=res["y_test"], colorscale="Turbo", showscale=False,
                                          line=dict(width=1, color="white")),
                              hovertemplate="Actual target: %{marker.color:.3f}<extra></extra>"))
-    fig.update_layout(title=f"{name} — prediction slice '{fn[ix]}' vs '{fn[iy]}'", height=420,
+    fig.update_layout(title=f"{name} - prediction slice '{fn[ix]}' vs '{fn[iy]}'", height=420,
                       margin=dict(l=70, r=30, t=70, b=55))
     fig.update_xaxes(title_text=fn[ix]); fig.update_yaxes(title_text=fn[iy])
     return fig
@@ -303,7 +302,7 @@ def _regions_2d_tab(res: dict, ix: int, iy: int) -> None:
             if res["task"] == "Classification":
                 fig = v2.decision_slice_2d(pipe.predict, X_tr, res["y_train"], X_te, res["y_test"], ix, iy, fn,
                                            res["class_names"], mode="regions", n_grid=36, ref_values=ref,
-                                           point_size=4.5, title=f"{name} — decision regions", height=420)
+                                           point_size=4.5, title=f"{name} - decision regions", height=420)
             else:
                 fig = _reg_slice_2d(pipe, res, ix, iy, name)
             render_chart(fig, key=f"comp_regions2d_{_slug(name)}")
@@ -319,14 +318,14 @@ def _views_3d_tab(res: dict, ix: int, iy: int, iz: int) -> None:
     ref = np.median(np.vstack([X_tr, X_te]), axis=0)
     if res["task"] == "Classification":
         st.caption(f"Each panel shows 3D data over **{fn[ix]}, {fn[iy]}, {fn[iz]}** with prediction planes at the median "
-                   "of all other features — rotate, zoom and pan. Coloured planes are real model predictions.")
+                   "of all other features - rotate, zoom and pan. Coloured planes are real model predictions.")
         cols = st.columns(2)
         for i, (name, e) in enumerate(res["models"].items()):
             with cols[i % 2]:
                 fig = v3.prediction_regions_3d(e["pipeline"].predict, X_tr, res["y_train"], X_te, res["y_test"], fn,
                                                (ix, iy, iz), res["class_names"], mode="regions", n_grid=14,
                                                ref_values=ref, point_size=3.5, height=520,
-                                               title=f"{name} — 3D decision planes")
+                                               title=f"{name} - 3D decision planes")
                 render_chart(fig, key=f"comp_regions3d_{_slug(name)}")
     else:
         st.caption(f"Each panel shows the model's **prediction surface** over **{fn[ix]}** and **{fn[iy]}** with the "
@@ -338,7 +337,7 @@ def _views_3d_tab(res: dict, ix: int, iy: int, iz: int) -> None:
                 y_pred_te = np.asarray(e["pipeline"].predict(X_te), dtype=float).ravel()
                 fig = v3.regression_surface_3d(e["pipeline"].predict, X_te, res["y_test"], fn, dims=(ix, iy),
                                                y_pred=y_pred_te, n_grid=22, ref_values=ref, show_errors=False,
-                                               height=520, title=f"{name} — prediction surface")
+                                               height=520, title=f"{name} - prediction surface")
                 render_chart(fig, key=f"comp_surface3d_{_slug(name)}")
 
 
@@ -357,7 +356,7 @@ def _confusion_tab(res: dict) -> None:
             fig = go.Figure(go.Heatmap(z=cm, x=labels, y=labels, colorscale="Blues", text=text, texttemplate="%{text}",
                                        hovertemplate="Actual %{y} → predicted %{x}: %{z}<extra></extra>",
                                        colorbar=dict(title="Count")))
-            fig.update_layout(title=f"{name} — accuracy {e['metrics']['accuracy']:.3f}", height=360,
+            fig.update_layout(title=f"{name} - accuracy {e['metrics']['accuracy']:.3f}", height=360,
                               xaxis_title="Predicted label", yaxis_title="Actual label",
                               margin=dict(l=70, r=20, t=60, b=50))
             render_chart(fig, key=f"comp_cm_{_slug(name)}")
@@ -398,7 +397,7 @@ def _roc_tab(res: dict) -> None:
         return
     fig_roc.add_trace(go.Scatter(x=[0, 1], y=[0, 1], mode="lines", name="Random (AUC=0.5)",
                                  line=dict(color="#94a3b8", dash="dash", width=1.5)))
-    fig_roc.update_layout(title="ROC curves — true positive rate vs false positive rate at every threshold",
+    fig_roc.update_layout(title="ROC curves - true positive rate vs false positive rate at every threshold",
                           xaxis_title="False positive rate", yaxis_title="True positive rate", height=460,
                           legend=dict(orientation="h", y=-0.22, x=0.5, xanchor="center"))
     fig_pr.update_layout(title="Precision–Recall curves", xaxis_title="Recall", yaxis_title="Precision", height=460,
@@ -470,7 +469,7 @@ def _importance_tab(res: dict) -> None:
     for i, name in enumerate(shown):
         e = res["models"][name]
         with cols[i % 2]:
-            fig = v2.importance_bar(e["_imp"], fn, title=f"{name} — {e['_imp_kind']}", height=340)
+            fig = v2.importance_bar(e["_imp"], fn, title=f"{name} - {e['_imp_kind']}", height=340)
             render_chart(fig, key=f"comp_imp_{_slug(name)}")
     st.caption("Importance values are on each model's own scale (tree importances sum to 1; coefficients are in "
                "scaled-feature units), so compare **rankings within a model** and agreement of top features across "
@@ -532,7 +531,7 @@ def render() -> None:
     with c2:
         scaling = p_selectbox("Preprocessing inside each pipeline", ["standard", "minmax", "none"], key="comp_scaling",
                               default="standard",
-                              help="Fitted inside each Pipeline on the training rows only — identical for every model.")
+                              help="Fitted inside each Pipeline on the training rows only - identical for every model.")
     with st.container(border=True):
         h1, h2, h3, h4, h5, h6, h7 = st.columns(7)
         with h1:
@@ -567,7 +566,7 @@ def render() -> None:
     clicked = st.button("Train & compare all selected models", key="comp_train", type="primary", width="stretch")
     need = clicked or res is None or res.get("data_sig") != ds_sig or res.get("task") != task
     if need:
-        with st.spinner(f"Training {len(selected)} models on {len(split['X_train']):,} training rows …"):
+        with st.spinner(f"Training {len(selected)} models on {len(split['X_train']):,} training rows ..."):
             res = _train_all(split, selected, task, scaling=scaling, max_iter=int(max_iter), k=int(k),
                              dt_depth=dt_depth_v, rf_n=int(rf_n), xgb_n=int(xgb_n), mlp_epochs=int(mlp_epochs), rs=rs)
             res["sig"] = full_sig
@@ -628,11 +627,11 @@ runs; the same transformation is then applied to the test rows. Computing the sc
 test information into training and inflate scores.
 
 **Metric definitions.**
-- **Accuracy** $= \frac{1}{n}\sum_i \mathbb{1}[\hat y_i = y_i]$ — fraction correct; can mislead when classes are imbalanced.
-- **Precision** $= \frac{TP}{TP+FP}$ — of the rows predicted positive, how many are positive. Weighted by class support for multiclass.
-- **Recall** $= \frac{TP}{TP+FN}$ — of the truly positive rows, how many were found.
-- **F1** $= 2\,\frac{\text{Precision}\cdot\text{Recall}}{\text{Precision}+\text{Recall}}$ — harmonic mean; rewards balance.
-- **ROC-AUC** — probability that a randomly chosen positive is ranked above a randomly chosen negative by the model's
+- **Accuracy** $= \frac{1}{n}\sum_i \mathbb{1}[\hat y_i = y_i]$ - fraction correct; can mislead when classes are imbalanced.
+- **Precision** $= \frac{TP}{TP+FP}$ - of the rows predicted positive, how many are positive. Weighted by class support for multiclass.
+- **Recall** $= \frac{TP}{TP+FN}$ - of the truly positive rows, how many were found.
+- **F1** $= 2\,\frac{\text{Precision}\cdot\text{Recall}}{\text{Precision}+\text{Recall}}$ - harmonic mean; rewards balance.
+- **ROC-AUC** - probability that a randomly chosen positive is ranked above a randomly chosen negative by the model's
   score; 0.5 is random, 1.0 perfect. Multiclass: one-vs-rest, support-weighted average.
 - **MAE** $= \frac1n\sum |y_i-\hat y_i|$ · **MSE** $= \frac1n\sum (y_i-\hat y_i)^2$ · **RMSE** $= \sqrt{\text{MSE}}$ ·
   **R²** $= 1 - \frac{\sum (y_i-\hat y_i)^2}{\sum (y_i-\bar y)^2}$.
@@ -644,7 +643,7 @@ ensembles are parallel-friendly at prediction time but cost memory proportional 
 Gaussian NB have near-zero training cost because they are lazy / closed-form.
 
 **Reading the side-by-side plots.** The 2D slices and 3D planes are produced by each **full-feature** model while the
-non-plotted features are held at their training median — they are slices of the model's real predictions, not
+non-plotted features are held at their training median - they are slices of the model's real predictions, not
 retrained models on two features. Linear models give straight boundaries, KNN and RBF-SVM give curved local
 boundaries, single trees produce axis-aligned rectangles, forests smooth those rectangles, boosting adds them
 sequentially, and the MLP learns smooth non-linear regions.

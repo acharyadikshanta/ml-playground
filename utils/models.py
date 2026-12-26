@@ -1,9 +1,8 @@
-"""Model construction helpers that use current scikit-learn APIs.
+"""Helpers that build models using the current scikit-learn API.
 
 scikit-learn 1.8 deprecated ``LogisticRegression(penalty=...)`` and 1.9
 deprecated ``SVC(probability=True)``. These helpers pick the supported
-construction for the installed version so the app works without deprecation
-warnings and stays compatible with the next releases.
+construction for the installed version to avoid deprecation warnings.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Decision Tree — recursive partitioning, complete tree view, complexity and importance."""
+"""Decision Tree - recursive partitioning, complete tree view, complexity and importance."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ def _tree_tab(bundle, key_prefix: str) -> None:
         ("Criterion", str(est.criterion)),
         ("Splitter", str(est.splitter)),
     ])
-    st.markdown("**Every node and branch of the fitted tree is drawn below — nothing is truncated.** "
+    st.markdown("**Every node and branch of the fitted tree is drawn below - nothing is truncated.** "
                 "Each box shows the split rule (or the leaf prediction), impurity, number of training samples, "
                 "the class distribution and the predicted class. Background colour = majority class, shaded by "
                 "impurity (darker = purer).")
@@ -46,17 +46,16 @@ def _tree_tab(bundle, key_prefix: str) -> None:
                     "- **Internal nodes**: each applies a threshold test `feature ≤ threshold`; the left branch "
                     "is True, the right is False.\n"
                     "- **Leaf nodes**: no further split; every observation reaching the leaf is predicted as the "
-                    "majority class shown in `class = …`.\n"
+                    "majority class shown in `class = ...`.\n"
                     f"- Scikit-learn also stops when a node has fewer than `min_samples_split={est.min_samples_split}` "
                     f"samples, a child would have fewer than `min_samples_leaf={est.min_samples_leaf}` samples, or the "
                     f"best split does not reduce impurity by at least `min_impurity_decrease={est.min_impurity_decrease}`."
                 )
             with c2:
                 st.markdown("The graph is laid out from the sklearn tree structure; you can zoom with the mouse wheel, "
-                            "drag to pan, double-click to reset. Hovering is not needed for values — they are "
+                            "drag to pan, double-click to reset. Hovering is not needed for values - they are "
                             "printed on every node. The same algorithm powers the individual-tree tabs on the "
                             "Random Forest and Extra Trees pages, and the boosted trees on XGBoost.")
-    # Feature importance quick view
     imp = bundle.importances()
     if imp is not None:
         render_chart(v2.importance_bar(imp, bundle.feature_names, title="Impurity-based feature importance"),
@@ -70,7 +69,7 @@ def _complexity_tab(bundle, key_prefix: str) -> None:
     Xte = split["X_test_scaled"] if split.get("scaler") is not None else split["X_test"]
     st.markdown("**Depth / complexity experiment.** Fit a fresh decision tree at every depth limit on the same "
                 "training split and score the same test split. Watch the training accuracy rise to 100% while "
-                "the test accuracy peaks and then flattens or falls — the classic overfitting signature of a tree.")
+                "the test accuracy peaks and then flattens or falls - the classic overfitting signature of a tree.")
     c1, c2 = st.columns([1.4, 1])
     with c1:
         max_d = p_slider("Maximum depth to explore", 2, 20, key="dt_depth_max", default=12, step=1)
@@ -78,7 +77,7 @@ def _complexity_tab(bundle, key_prefix: str) -> None:
         run = st.button("Run depth experiment", key="dt_depth_exp", type="primary", width="stretch")
     cache_key = f"dt_depth_res_{data_signature(split)}_{max_d}_{est.criterion}_{est.splitter}_{est.min_samples_leaf}"
     if run or cache_key not in st.session_state:
-        with st.spinner("Growing trees of increasing depth …"):
+        with st.spinner("Growing trees of increasing depth ..."):
             rows = []
             for d in range(1, int(max_d) + 1):
                 m = DecisionTreeClassifier(
@@ -186,7 +185,7 @@ def render() -> None:
         e1, e2, e3 = st.columns([1, 1, 2])
         with e1:
             class_weight = p_selectbox("Class weight", ["None", "balanced"], key="dt_class_weight", default="None",
-                                       help="balanced re-weights classes inversely to their frequency — useful on "
+                                       help="balanced re-weights classes inversely to their frequency - useful on "
                                             "imbalanced data.")
         with e2:
             p_number_input("Random state", key="dt_rs", default=42, step=1)
@@ -227,10 +226,10 @@ def render() -> None:
     stale_notice(bundle, full_sig)
     stats = tree_stats(bundle.estimator)
     if stats["leaves"] == 1:
-        callout("The tree stopped at the root (a single leaf) — no split improved the criterion under the current "
+        callout("The tree stopped at the root (a single leaf) - no split improved the criterion under the current "
                 "constraints. Increase max depth, lower min samples / min impurity decrease.", "warning")
     if stats["nodes"] > 400:
-        callout(f"This tree has {stats['nodes']} nodes. The complete tree is still drawn (nothing truncated) — "
+        callout(f"This tree has {stats['nodes']} nodes. The complete tree is still drawn (nothing truncated) - "
                 "use the mouse wheel to zoom into regions, or limit max_depth / raise min_samples_leaf for a "
                 "more readable tree.", "info")
 
@@ -249,9 +248,9 @@ def render() -> None:
 The path from the root to a leaf is a human-readable rule: `if x_j ≤ t1 and x_k ≤ t2 then class = A`.
 
 **Impurity measures.** For a node with class proportions $p_1,\dots,p_K$:
-- **Gini impurity:** $G = 1 - \sum_{k=1}^{K} p_k^2$ — probability that two random draws from the node have
+- **Gini impurity:** $G = 1 - \sum_{k=1}^{K} p_k^2$ - probability that two random draws from the node have
   different labels. Range $[0, 1-1/K]$; 0 for a pure node.
-- **Entropy:** $H = -\sum_{k=1}^{K} p_k \log_2 p_k$ — expected information (bits) needed to describe a label.
+- **Entropy:** $H = -\sum_{k=1}^{K} p_k \log_2 p_k$ - expected information (bits) needed to describe a label.
   Range $[0, \log_2 K]$; 0 for a pure node.
 - **log_loss** is entropy with natural logarithms (same splits, different numeric scale).
 
@@ -264,17 +263,17 @@ $\Delta I$, weights each child by its share of samples, then recurses on each ch
 result is not guaranteed to be the globally smallest tree.
 
 **Stopping rules / pre-pruning.**
-- `max_depth` — maximum root-to-leaf length.
-- `min_samples_split` — don't split a node with fewer samples than this.
-- `min_samples_leaf` — every leaf must keep at least this many samples (smooths the boundary).
-- `max_features` — only consider a random subset of features at each split (`sqrt`, `log2`), adding
+- `max_depth` - maximum root-to-leaf length.
+- `min_samples_split` - don't split a node with fewer samples than this.
+- `min_samples_leaf` - every leaf must keep at least this many samples (smooths the boundary).
+- `max_features` - only consider a random subset of features at each split (`sqrt`, `log2`), adding
   diversity. This is the ingredient Random Forests build on.
-- `max_leaf_nodes` — grow best-first until the number of leaves reaches the limit.
-- `min_impurity_decrease` — reject splits whose weighted impurity drop is below the threshold.
-- `class_weight="balanced"` — multiply each class's samples by $N/(K\cdot N_k)$ so minority classes count more.
+- `max_leaf_nodes` - grow best-first until the number of leaves reaches the limit.
+- `min_impurity_decrease` - reject splits whose weighted impurity drop is below the threshold.
+- `class_weight="balanced"` - multiply each class's samples by $N/(K\cdot N_k)$ so minority classes count more.
 
 **Overfitting and the complexity curve.** With unlimited depth a tree keeps splitting until every leaf is
-pure — it memorises the training data, producing tiny boxes that follow noise. The depth experiment
+pure - it memorises the training data, producing tiny boxes that follow noise. The depth experiment
 shows training accuracy reaching 100% while test accuracy stagnates or declines. More leaves = higher
 variance; fewer leaves = higher bias.
 
@@ -283,7 +282,7 @@ feature, normalised to sum to 1. It is computed on the training data and is bias
 high-cardinality / continuous features.
 
 **Decision boundary.** Each split is perpendicular to one feature axis, so the regions in the 2D/3D studio
-are rectangles (staircase shapes) — the direct visual consequence of threshold tests on one feature at a time.
+are rectangles (staircase shapes) - the direct visual consequence of threshold tests on one feature at a time.
 """)
 
 

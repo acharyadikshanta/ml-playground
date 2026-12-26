@@ -1,4 +1,4 @@
-"""Dashboard — overview, quick actions and learning progress."""
+"""Dashboard - overview, quick actions and learning progress."""
 
 from __future__ import annotations
 
@@ -23,12 +23,12 @@ CATEGORY_INFO = {
 
 GROUP_PAGES = {
     "Home": ["Dashboard", "Dataset Explorer", "Data Space Explorer"],
-    "Supervised Learning": ["Linear Regression", "Logistic Regression", "K-Nearest Neighbors",
-                            "Naive Bayes", "Support Vector Machine"],
-    "Tree-Based Learning": ["Decision Tree", "Random Forest", "Extra Trees", "XGBoost"],
-    "Deep Learning": ["Multilayer Perceptron"],
+    "Supervised Learning": ["Linear Regression", "Logistic Regression", "K-Nearest Neighbors (KNN)",
+                            "Naive Bayes", "Support Vector Machine (SVM)", "XGBoost"],
+    "Tree-Based Learning": ["Decision Tree", "Random Forest", "Extra Trees"],
+    "Deep Learning": ["Multilayer Perceptron (MLP)"],
     "Optimization": ["Gradient Descent"],
-    "Model Analysis": ["Model Comparison", "Data Preprocessing", "Model Evaluation"],
+    "Model Analysis": ["Preprocessing", "Model Comparison", "Evaluation"],
 }
 
 ALL_PAGES = [page for pages in GROUP_PAGES.values() for page in pages]
@@ -50,8 +50,8 @@ def render() -> None:
     if bundle is None:
         metric_row([
             ("Active dataset", "Not loaded"),
-            ("Rows × features", "—"),
-            ("Task", "—"),
+            ("Rows × features", "-"),
+            ("Task", "-"),
             ("Models trained", str(n_models)),
             ("Pages visited", f"{len(visited & set(ALL_PAGES))}/{total_pages}"),
         ])
@@ -82,7 +82,7 @@ def render() -> None:
                   help="Train several algorithms on the same split and compare them.")
     with c4:
         st.button("Evaluate a model", key="dash_go_eval", width="stretch",
-                  on_click=_go, args=("Model Evaluation",),
+                  on_click=_go, args=("Evaluation",),
                   help="Metrics, confusion matrix, ROC, residuals and more.")
 
     section("Explore the laboratory", "Every page shares the same active dataset. Pick a topic to begin.")

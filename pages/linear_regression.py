@@ -1,4 +1,4 @@
-"""Linear Regression — fit a line, inspect residuals and compare with scikit-learn."""
+"""Linear Regression - fit a line, inspect residuals and compare with scikit-learn."""
 
 from __future__ import annotations
 
@@ -79,7 +79,7 @@ def _manual_view(split: dict, man: dict, key_prefix: str) -> None:
             ey += [yi, w * xi + b, None]
         fig.add_trace(go.Scatter(x=ex, y=ey, mode="lines", name="Residuals (test)",
                                  line=dict(color="#dc2626", width=1.5), opacity=0.7, hoverinfo="skip"))
-    fig.update_layout(title=f"Manual line on '{man['feat']}' — drag the sliders to move it",
+    fig.update_layout(title=f"Manual line on '{man['feat']}' - drag the sliders to move it",
                       xaxis_title=man["feat"], yaxis_title=split["bundle"]["target"], height=540,
                       legend=dict(orientation="h", y=1.04, x=0.5, xanchor="center", yanchor="bottom"))
     render_chart(fig, key=f"{key_prefix}_manual_plot")
@@ -117,7 +117,7 @@ def _cost_view(split: dict, man: dict) -> None:
                            yaxis_title="MSE cost  J(w, b)", height=400)
         render_chart(fig2, key="lr_cost_b")
     st.caption("Both curves are parabolas: for a fixed bias the cost is a convex quadratic in w, and vice "
-               "versa. The minimum sits where the gradient is zero — the least-squares solution.")
+               "versa. The minimum sits where the gradient is zero - the least-squares solution.")
 
 
 def render() -> None:
@@ -129,7 +129,7 @@ def render() -> None:
     )
 
     bundle_in = dataset_bar("lr", task="Regression",
-                            caption="Regression datasets only — the selector follows the shared dataset.")
+                            caption="Regression datasets only - the selector follows the shared dataset.")
     if bundle_in is None:
         return
     split = split_bundle()
@@ -219,7 +219,7 @@ For a single feature this is the familiar line $\hat{y} = w x + b$: **w** is how
 
 **Residual.** $e_i = y_i - \hat{y}_i$ is the signed vertical distance from observation $i$ to the line (positive = under-prediction).
 
-**Cost function — Mean Squared Error.**
+**Cost function - Mean Squared Error.**
 $$J(w,b) = \frac{1}{2m}\sum_{i=1}^{m}\left(\hat{y}_i - y_i\right)^2 = \frac{1}{2m}\sum_{i=1}^{m}\left(w x_i + b - y_i\right)^2$$
 Minimising $J$ is **ordinary least squares (OLS)**: large errors are penalised quadratically,
 so the line prefers many small residuals over one huge one. The factor $\frac12$ makes the derivative clean.
@@ -231,10 +231,10 @@ $$\Rightarrow \quad w = \frac{\sum_i (x_i-\bar{x})(y_i-\bar{y})}{\sum_i (x_i-\ba
 With several features the same conditions give the normal equations $\theta = (X^\top X)^{-1} X^\top y$.
 
 **Evaluation metrics** (lower is better except $R^2$):
-- **MAE** = $\frac1m\sum |y_i-\hat{y}_i|$ — average absolute error, same units as $y$, robust to outliers.
-- **MSE** = $\frac1m\sum (y_i-\hat{y}_i)^2$ — squared units, punishes large errors strongly.
-- **RMSE** = $\sqrt{\text{MSE}}$ — back in target units, still sensitive to large errors.
-- **$R^2$** = $1 - \frac{\sum(y_i-\hat{y}_i)^2}{\sum(y_i-\bar{y})^2}$ — fraction of the target's variance explained (1 = perfect, 0 = no better than predicting the mean, negative = worse).
+- **MAE** = $\frac1m\sum |y_i-\hat{y}_i|$ - average absolute error, same units as $y$, robust to outliers.
+- **MSE** = $\frac1m\sum (y_i-\hat{y}_i)^2$ - squared units, punishes large errors strongly.
+- **RMSE** = $\sqrt{\text{MSE}}$ - back in target units, still sensitive to large errors.
+- **$R^2$** = $1 - \frac{\sum(y_i-\hat{y}_i)^2}{\sum(y_i-\bar{y})^2}$ - fraction of the target's variance explained (1 = perfect, 0 = no better than predicting the mean, negative = worse).
 
 **Assumptions worth checking in the residual plots.** Linearity (no curve in residuals), constant
 variance (no funnel shape), and roughly symmetric residuals. Correlated features inflate coefficient
@@ -258,8 +258,8 @@ def _compare_view(split: dict, man: dict, bundle) -> None:
         coef = np.asarray(model.coef_).ravel()
         rows.append({
             "Approach": name,
-            "Slope w (1 feature)": w if w is not None else (float(coef[0]) if len(coef) == 1 else "—"),
-            "Intercept b": b if b is not None else (float(np.ravel(model.intercept_)[0]) if len(coef) == 1 else "—"),
+            "Slope w (1 feature)": w if w is not None else (float(coef[0]) if len(coef) == 1 else "-"),
+            "Intercept b": b if b is not None else (float(np.ravel(model.intercept_)[0]) if len(coef) == 1 else "-"),
             "MAE": m["mae"], "MSE": m["mse"], "RMSE": m["rmse"], "R²": m["r2"],
         })
 
@@ -276,7 +276,7 @@ def _compare_view(split: dict, man: dict, bundle) -> None:
     df[num] = df[num].apply(pd.to_numeric, errors="coerce").round(4)
     show_dataframe(df)
     st.caption("Same train/test split for every row. The manual OLS and scikit-learn on one feature should "
-               "agree to numerical precision — they solve the same least-squares problem. The full model "
+               "agree to numerical precision - they solve the same least-squares problem. The full model "
                "uses all features and is the one plotted in the 2D/3D studio.")
     c1, c2, c3 = st.columns(3)
     with c1:
@@ -299,10 +299,10 @@ def _all_residuals(bundle, key_prefix: str) -> None:
     from utils.studio import residual_plot, residual_histogram, learning_curve_figure
     c1, c2 = st.columns(2)
     with c1:
-        render_chart(residual_plot(bundle.y_test, bundle.y_pred_test, "Full model — test residuals"),
+        render_chart(residual_plot(bundle.y_test, bundle.y_pred_test, "Full model - test residuals"),
                      key=f"{key_prefix}_resid_test")
     with c2:
-        render_chart(residual_histogram(bundle.y_test, bundle.y_pred_test, "Full model — residual distribution"),
+        render_chart(residual_histogram(bundle.y_test, bundle.y_pred_test, "Full model - residual distribution"),
                      key=f"{key_prefix}_resid_hist")
     fig = learning_curve_figure(bundle, key_prefix, cv=5)
     if fig is not None:

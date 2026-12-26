@@ -1,4 +1,4 @@
-"""Data Preprocessing — a transparent, step-by-step preprocessing pipeline on the shared dataset."""
+"""Data Preprocessing - a transparent, step-by-step preprocessing pipeline on the shared dataset."""
 
 from __future__ import annotations
 
@@ -70,7 +70,6 @@ def _run_pipeline(bundle: dict, task: str, *, drop_dups: bool, inject: bool, mis
     n_input = len(X_raw)
     numeric_cols = [c for c in features if pd.api.types.is_numeric_dtype(X_raw[c])]
 
-    # duplicate rows
     both = pd.concat([X_raw, y_raw.rename("__target__")], axis=1)
     n_dups = int(both.duplicated().sum())
     X_df, y_series = X_raw, y_raw.copy()
@@ -80,7 +79,6 @@ def _run_pipeline(bundle: dict, task: str, *, drop_dups: bool, inject: bool, mis
         y_series = y_series.loc[keep].reset_index(drop=True)
     n_after_dups = len(X_df)
 
-    # inject missing values for the demo
     if inject and missing_frac > 0:
         arr = np.array(X_df.to_numpy(dtype=object), dtype=object, copy=True)
         n_mask = int(arr.size * missing_frac)
@@ -94,7 +92,6 @@ def _run_pipeline(bundle: dict, task: str, *, drop_dups: bool, inject: bool, mis
         X_work = X_df.copy()
     missing_injected = X_work.isna().sum()
 
-    # imputation
     X_imp = X_work.copy()
     fill_values = {}
     for c in X_imp.columns:
@@ -112,7 +109,6 @@ def _run_pipeline(bundle: dict, task: str, *, drop_dups: bool, inject: bool, mis
             X_imp[c] = X_imp[c].fillna(fill)
     missing_after_impute = int(X_imp.isna().sum().sum())
 
-    # categorical encoding
     X_imp = X_imp.reset_index(drop=True)
     enc_names: list[str] = []
     parts: list[np.ndarray] = []
@@ -149,7 +145,6 @@ def _run_pipeline(bundle: dict, task: str, *, drop_dups: bool, inject: bool, mis
     X_enc_df = pd.DataFrame(X_enc, columns=enc_names)
     y_values = y_series.to_numpy()
 
-    # outlier handling
     outlier_df = _outlier_table(X_enc_df, enc_names)
     X_out = X_enc.copy()
     n_removed = 0
@@ -170,7 +165,6 @@ def _run_pipeline(bundle: dict, task: str, *, drop_dups: bool, inject: bool, mis
         n_removed = int((~keep_rows).sum())
         X_out, y_values = X_out[keep_rows], y_values[keep_rows]
 
-    # target encoding
     classes: list[str] = []
     if task == "Classification":
         le_y = LabelEncoder()
@@ -234,13 +228,13 @@ def _distributions_tab(out: dict, task: str, feature: str) -> None:
     c1, c2 = st.columns(2)
     with c1:
         fig = go.Figure(go.Histogram(x=before_raw.values, nbinsx=35, marker_color=v2.PALETTE[0], opacity=0.8))
-        fig.update_layout(title=f"Before — raw `{feat}` (after imputation)", xaxis_title=feat, yaxis_title="Count",
+        fig.update_layout(title=f"Before - raw `{feat}` (after imputation)", xaxis_title=feat, yaxis_title="Count",
                           height=340, showlegend=False)
         render_chart(fig, key="prep_hist_before")
     with c2:
         if after.size:
             fig2 = go.Figure(go.Histogram(x=after, nbinsx=35, marker_color=v2.PALETTE[1], opacity=0.8))
-            fig2.update_layout(title=f"After — {after_label}", xaxis_title=feat, yaxis_title="Count", height=340,
+            fig2.update_layout(title=f"After - {after_label}", xaxis_title=feat, yaxis_title="Count", height=340,
                                showlegend=False)
             render_chart(fig2, key="prep_hist_after")
         else:
@@ -251,7 +245,7 @@ def _distributions_tab(out: dict, task: str, feature: str) -> None:
     if after.size:
         figb.add_trace(go.Box(y=after, name=f"After ({out['scale']} scaled)" if out["scale"] != "none" else "After (unscaled)",
                               marker_color=v2.PALETTE[3], boxpoints="outliers"))
-    figb.update_layout(title=f"Box plot before vs after — `{feat}`", height=380, showlegend=False, yaxis_title=feat)
+    figb.update_layout(title=f"Box plot before vs after - `{feat}`", height=380, showlegend=False, yaxis_title=feat)
     render_chart(figb, key="prep_box_compare")
     rows = [{"Version": "Before (imputed raw units)", "count": int(before_raw.count()), "mean": before_raw.mean(),
              "std": before_raw.std(), "min": before_raw.min(), "median": before_raw.median(), "max": before_raw.max()}]
@@ -259,7 +253,7 @@ def _distributions_tab(out: dict, task: str, feature: str) -> None:
         rows.append({"Version": "After (model input)", "count": len(after), "mean": after.mean(), "std": after.std(),
                      "min": after.min(), "median": np.median(after), "max": after.max()})
     show_dataframe(pd.DataFrame(rows).round(4))
-    st.caption("Scaling does not change the shape of a distribution — it shifts and rescales the axis: StandardScaler "
+    st.caption("Scaling does not change the shape of a distribution - it shifts and rescales the axis: StandardScaler "
                "makes mean 0 and std 1, MinMax squeezes values into [0, 1], RobustScaler centres the median and divides "
                "by the IQR so outliers matter less. The model sees exactly the 'After' numbers.")
 
@@ -337,10 +331,10 @@ def _balance_tab(out: dict, task: str, smote_on: bool, balanced: tuple | None, c
                    f"{len(out['y_train'])} → {len(balanced[1])} training rows. The test split is untouched.")
         st.caption("Synthetic rows are interpolated between a minority-class point and its nearest minority-class "
                    "neighbours (SMOTE) on the **scaled training data only**. Never oversample before splitting and "
-                   "never oversample the test set — that would fabricate test rows and inflate scores.")
+                   "never oversample the test set - that would fabricate test rows and inflate scores.")
     elif ratio > 1.5:
         callout(f"The training classes are imbalanced ({ratio:.2f} : 1). Enable **Apply SMOTE to training data** to "
-                "balance them, and judge models with precision, recall, F1 and the confusion matrix — not accuracy alone.",
+                "balance them, and judge models with precision, recall, F1 and the confusion matrix - not accuracy alone.",
                 "warning")
     else:
         st.caption("Classes are balanced. SMOTE is optional here; enabling it would equalise the training classes by "
@@ -381,7 +375,7 @@ def _scaling_tab(out: dict, task: str, classes: list[str]) -> None:
                                                                           optimizer="Adam", random_state=42)),
                 ]
             rows = []
-            with st.spinner("Training each model with and without scaling …"):
+            with st.spinner("Training each model with and without scaling ..."):
                 for name, factory in defs:
                     try:
                         m_raw = factory().fit(raw_tr, y_tr); p_raw = np.asarray(m_raw.predict(raw_te))
@@ -410,7 +404,7 @@ def _scaling_tab(out: dict, task: str, classes: list[str]) -> None:
         fig.add_trace(go.Bar(x=df["Model"], y=df[res["metric"] + " · scaled"], name="With StandardScaler",
                              marker_color=v2.PALETTE[1], text=[f"{v:.3f}" for v in df[res["metric"] + " · scaled"]],
                              textposition="outside"))
-        fig.update_layout(barmode="group", title=f"{res['metric']} on the identical test split — unscaled vs scaled",
+        fig.update_layout(barmode="group", title=f"{res['metric']} on the identical test split - unscaled vs scaled",
                           yaxis_title=res["metric"], height=430,
                           legend=dict(orientation="h", y=1.02, x=0.5, xanchor="center"))
         fig.update_xaxes(tickangle=-15)
@@ -418,7 +412,7 @@ def _scaling_tab(out: dict, task: str, classes: list[str]) -> None:
         st.caption("KNN measures Euclidean distances, so a feature in the thousands dominates one in [0, 1]; the RBF-SVM "
                    "uses distances inside its kernel; gradient-based optimisers (logistic regression with regularisation, "
                    "neural networks) converge far faster when all inputs are on the same scale. Trees split on thresholds "
-                   "and are invariant to monotone rescalings — that is why Random Forest barely moves.")
+                   "and are invariant to monotone rescalings - that is why Random Forest barely moves.")
     else:
         st.info("Press **Run scaling experiment** to train KNN, SVM, a linear model, Random Forest and a small PyTorch "
                 "MLP with and without feature scaling on this preprocessed split.")
@@ -426,9 +420,9 @@ def _scaling_tab(out: dict, task: str, classes: list[str]) -> None:
 
 def render() -> None:
     page_header(
-        "Data Preprocessing",
-        "Walk through a real preprocessing pipeline — missing values, duplicates, categorical encoding, outlier "
-        "handling, scaling, train/test splitting, class imbalance and SMOTE — with before/after evidence at every step.",
+        "Preprocessing",
+        "Walk through a real preprocessing pipeline - missing values, duplicates, categorical encoding, outlier "
+        "handling, scaling, train/test splitting, class imbalance and SMOTE - with before/after evidence at every step.",
     )
 
     bundle = dataset_bar("prep", task=None,
@@ -460,7 +454,7 @@ def render() -> None:
                 missing_frac = p_slider("Fraction masked", 0.02, 0.40, key="prep_missing_frac", default=0.10, step=0.01)
             else:
                 missing_frac = 0.0
-                st.caption("Masking off — original data used.")
+                st.caption("Masking off - original data used.")
         with c4:
             impute = p_selectbox("Imputation strategy", IMPUTE_OPTIONS, key="prep_impute", default="mean",
                                  help="Numeric columns use the chosen statistic; categorical columns always use the "
@@ -487,7 +481,7 @@ def render() -> None:
                                      help="Detected categorical columns are pre-selected. Numeric columns can also be "
                                           "one-hot encoded if you treat them as categories.")
             if not categorical_cols:
-                st.caption("This dataset has no text/categorical feature columns — upload a CSV with text columns in "
+                st.caption("This dataset has no text/categorical feature columns - upload a CSV with text columns in "
                            "Dataset Explorer to see one-hot vs label encoding on real categories.")
         with c2:
             encoding = p_selectbox("Encoding method", ENCODE_OPTIONS, key="prep_encoding", default="one-hot",
@@ -590,7 +584,7 @@ both train and test. Removing them before splitting gives an honest estimate of 
 
 **2 · Missing values & imputation.** For a numeric column with observed values $x_1,\dots,x_n$:
 - Mean imputation: $\hat x = \bar x = \frac1n\sum_i x_i$
-- Median imputation: the 50th percentile — robust to outliers
+- Median imputation: the 50th percentile - robust to outliers
 - Most frequent: the mode (used for categorical columns)
 - Constant: a fixed user-chosen value (e.g. 0)
 
@@ -601,12 +595,12 @@ Imputation shrinks variance (all missing values collapse to one number), so also
 - **One-hot:** category $c$ of a feature with $K$ categories becomes $K$ binary columns $\mathbb{1}[x = c]$.
   No false ordering; increases dimensionality.
 - **Label / ordinal:** each category becomes an integer $0,\dots,K-1$ using the sorted category order. Compact, but
-  implies an order that may not exist — fine for trees, risky for linear/kernel models.
+  implies an order that may not exist - fine for trees, risky for linear/kernel models.
 
 **4 · Outlier detection & handling.** With quartiles $Q_1, Q_3$ and $IQR = Q_3 - Q_1$, the Tukey fences are
 $$[Q_1 - 1.5\,IQR,\quad Q_3 + 1.5\,IQR].$$
 *Clip* pulls values onto the fence, *remove* drops rows having any value outside the fence, and the *z-score* rule
-removes rows with $|z| = |x-\mu|/\sigma > 3$. Outliers may be real rare events — remove them only with a reason.
+removes rows with $|z| = |x-\mu|/\sigma > 3$. Outliers may be real rare events - remove them only with a reason.
 
 **5 · Target encoding.** Classification labels are mapped to integers $0,\dots,K-1$ with a `LabelEncoder`; the
 original class names are kept for display.
@@ -622,7 +616,7 @@ $$\frac{\#\text{class } c \text{ in train}}{\#\text{train}} \approx \frac{\#\tex
 **8 · Class imbalance & SMOTE.** SMOTE (Chawla et al., 2002) creates synthetic minority-class examples: for each
 minority point $x_i$ it picks one of its $k$ nearest minority neighbours $x_{nn}$ and draws
 $$x_{\text{new}} = x_i + \lambda\,(x_{nn} - x_i), \qquad \lambda \sim U(0,1).$$
-This is interpolation in feature space — which is why features should be **scaled first** and why SMOTE is applied
+This is interpolation in feature space - which is why features should be **scaled first** and why SMOTE is applied
 **only to the training split**. Common alternatives: class weights, random undersampling, or threshold tuning.
 """)
 

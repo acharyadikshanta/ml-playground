@@ -1,9 +1,7 @@
-"""Dataset loading utilities.
+"""Dataset loading helpers.
 
-Provides built-in regression and classification datasets, synthetic dataset
-generation, and CSV upload handling. All datasets are returned as (X, y,
-feature_names, target_name, task_type) tuples for consistent consumption by
-the algorithm pages.
+Built-in regression/classification datasets, synthetic data and CSV upload.
+Loaders return (X, y, feature_names, target_name, task_type).
 """
 
 from __future__ import annotations

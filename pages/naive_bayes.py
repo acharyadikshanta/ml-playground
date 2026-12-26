@@ -1,4 +1,4 @@
-"""Naive Bayes — Bayes' theorem in action with Gaussian, Multinomial and Bernoulli variants."""
+"""Naive Bayes - Bayes' theorem in action with Gaussian, Multinomial and Bernoulli variants."""
 
 from __future__ import annotations
 
@@ -163,7 +163,7 @@ def _distributions_view(bundle, key_prefix: str) -> None:
                          "Raw training mean": float(x_tr[bundle.y_train == c].mean()) if (bundle.y_train == c).any() else np.nan})
         show_dataframe(pd.DataFrame(rows).round(4))
         st.caption("For Gaussian Naive Bayes the likelihood of each feature given the class is a Normal "
-                   "distribution N(μ, σ²) — μ and σ² are simply the per-class mean and variance of the "
+                   "distribution N(μ, σ²) - μ and σ² are simply the per-class mean and variance of the "
                    "training observations.")
     else:
         for c in range(len(cnames)):
@@ -171,14 +171,14 @@ def _distributions_view(bundle, key_prefix: str) -> None:
             fig.add_trace(go.Histogram(x=x_tr[m], name=f"Class {cnames[c]}", opacity=0.55, nbinsx=24,
                                        marker_color=NB_PALETTE[c % len(NB_PALETTE)],
                                        histnorm="probability"))
-        fig.update_layout(title=f"Feature distributions by class — '{feat}'", barmode="overlay",
+        fig.update_layout(title=f"Feature distributions by class - '{feat}'", barmode="overlay",
                           xaxis_title=feat, yaxis_title="Share within class", height=420,
                           legend=dict(orientation="h", y=1.03, x=0.5, xanchor="center", yanchor="bottom"))
         render_chart(fig, key=f"{key_prefix}_nb_featdist")
 
     figp = go.Figure(go.Bar(x=cnames, y=priors, marker_color=NB_PALETTE[: len(cnames)],
                             text=[f"{p:.3f}" for p in priors], textposition="outside"))
-    figp.update_layout(title="Class prior P(class) — the model's learned (or uniform) beliefs before seeing features",
+    figp.update_layout(title="Class prior P(class) - the model's learned (or uniform) beliefs before seeing features",
                        yaxis_title="Prior probability", height=300, xaxis_title="Class")
     render_chart(figp, key=f"{key_prefix}_nb_priors")
 
@@ -220,7 +220,7 @@ def _distributions_view(bundle, key_prefix: str) -> None:
     figpost = go.Figure(go.Bar(x=cnames, y=post, marker_color=NB_PALETTE[: len(cnames)],
                                text=[f"{p:.3f}" for p in post], textposition="outside",
                                name="Posterior"))
-    figpost.update_layout(title=f"Posterior class probabilities for test row #{int(q)} — predicted: "
+    figpost.update_layout(title=f"Posterior class probabilities for test row #{int(q)} - predicted: "
                                 f"{cnames[int(np.argmax(post))]}",
                           yaxis_title="P(class | x)", xaxis_title="Class", height=300, showlegend=False)
     render_chart(figpost, key=f"{key_prefix}_nb_post")
@@ -256,7 +256,7 @@ def _inspect_view(bundle, key_prefix: str) -> None:
     show_dataframe(pd.DataFrame(rows).round(6))
     st.caption("The 'our posterior' column recomputes Bayes' rule feature by feature from the fitted "
                "parameters; it matches the model's `predict_proba` output, confirming the calculation.")
-    st.markdown("**Step by step for this observation** — compare with the full table in the *Priors, "
+    st.markdown("**Step by step for this observation** - compare with the full table in the *Priors, "
                 "likelihoods & posteriors* tab:")
     step = pd.DataFrame({
         "Class": [str(c) for c in bundle.class_names],
@@ -328,11 +328,11 @@ def render() -> None:
         full_sig = _signature(data_signature(split), hyper)
         clicked = training_panel("nb_train", "Train model",
                                  note="NB training is a single pass over the data: it just computes per-class "
-                                      "feature statistics and priors — extremely fast.")
+                                      "feature statistics and priors - extremely fast.")
         if clicked or st.session_state.get("nb_bundle") is None or \
                 st.session_state.get("nb_ds_sig") != data_signature(split):
             try:
-                with st.spinner("Training Naive Bayes …"):
+                with st.spinner("Training Naive Bayes ..."):
                     train()
                 st.session_state["nb_ds_sig"] = data_signature(split)
             except Exception as exc:
@@ -367,7 +367,7 @@ is hard because features interact. Naive Bayes assumes that *given the class*, t
 independent:
 $$P(x \mid c) = \prod_{j=1}^{d} P(x_j \mid c) \quad\Longrightarrow\quad
 \log P(c \mid x) = \log P(c) + \sum_{j=1}^{d}\log P(x_j \mid c) + \text{const}$$
-(the product becomes a sum in log space — numerically stable and what the page computes feature by feature).
+(the product becomes a sum in log space - numerically stable and what the page computes feature by feature).
 Even when features are correlated this often works well, and it makes NB extremely fast.
 
 **Prior $P(c)$.** The proportion of training observations in class $c$ (or uniform $1/K$ if learned priors
@@ -379,12 +379,12 @@ are switched off). Smoothing with a Dirichlet prior is controlled by `fit_prior`
   $\mu_{cj}$ and $\sigma^2_{cj}$ are the per-class mean and variance of training feature $j$.
 - **Multinomial NB** (counts / text): each class has a feature probability $\lambda_{cj}$ with Laplace smoothing
   $$\hat\lambda_{cj} = \frac{N_{cj} + \alpha}{N_c + \alpha d}, \qquad P(x \mid c) \propto \prod_j \lambda_{cj}^{x_j}$$
-  It requires non-negative features — on signed data the page shifts features by their training minimum.
+  It requires non-negative features - on signed data the page shifts features by their training minimum.
 - **Bernoulli NB** (binary features): each feature is present ($x_j > $ threshold) with probability $p_{cj}$:
   $$P(x \mid c) = \prod_{j} p_{cj}^{x_j}\,(1-p_{cj})^{1-x_j}$$
 
 **Why log-probabilities?** Multiplying dozens of probabilities $< 1$ underflows to 0 in floating point.
-Adding logs avoids that; the `log P(c) + Σ log P(x|c)` column is exactly the unnormalised log posterior —
+Adding logs avoids that; the `log P(c) + Σ log P(x|c)` column is exactly the unnormalised log posterior -
 exponentiating and renormalising gives the posterior probabilities.
 
 **Strengths & weaknesses.** Training is one pass over the data, prediction is a handful of lookups, it

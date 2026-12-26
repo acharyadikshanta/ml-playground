@@ -1,4 +1,4 @@
-"""Multilayer Perceptron (PyTorch) — build, train and look inside a neural network."""
+"""Multilayer Perceptron (PyTorch) - build, train and look inside a neural network."""
 
 from __future__ import annotations
 
@@ -111,7 +111,7 @@ def _diagram(bundle, max_nodes: int = 12) -> go.Figure:
                   if li < n_layers - 1 else "Output layer · softmax")
         fig.add_annotation(x=li, y=0.66, text=f"<b>{header}</b><br>{total} units", showarrow=False,
                            font=dict(size=11, color="#0f172a"), align="center")
-    fig.update_layout(title="Network architecture — node colour = layer, line colour = sign of weight (blue +, red −), "
+    fig.update_layout(title="Network architecture - node colour = layer, line colour = sign of weight (blue +, red −), "
                             "line thickness ∝ |weight|",
                       height=140 + 46 * max(len(x) for x in shown_idx), showlegend=False,
                       xaxis=dict(visible=False, range=[-0.45, n_layers - 0.55]),
@@ -135,7 +135,7 @@ def _architecture_tab(bundle, key_prefix: str) -> None:
     render_chart(_diagram(bundle), key=f"{key_prefix}_mlp_arch")
     if max([est.input_dim_] + list(est.hidden) + [est.n_classes_]) > 12:
         st.caption("For readability the diagram shows at most 12 nodes per layer (the highest-index units are omitted "
-                   "and labelled '… more'); the weights table below always covers the full layer.")
+                   "and labelled '... more'); the weights table below always covers the full layer.")
     c1, c2 = st.columns([1.2, 1.6])
     with c1:
         names = [f"Hidden {i + 1} ({l['in']} → {l['out']})" for i, l in enumerate(arch[:-1])] + \
@@ -143,7 +143,7 @@ def _architecture_tab(bundle, key_prefix: str) -> None:
         choice = p_selectbox("Layer to inspect", names, key="mlp_layer_inspect", default=names[0])
     l = arch[names.index(choice)]
     with c2:
-        st.caption(f"**{l['name']}** — activation: {ACT_LABEL.get(l['activation'], l['activation'])}, "
+        st.caption(f"**{l['name']}** - activation: {ACT_LABEL.get(l['activation'], l['activation'])}, "
                    f"dropout: {l['dropout']:g}. `z = W·a_prev + b`, `a = g(z)`.")
 
     W, b = l["weights"], l["bias"]
@@ -165,7 +165,7 @@ def _architecture_tab(bundle, key_prefix: str) -> None:
                            yaxis_title="unit in this layer")
         render_chart(figw, key=f"{key_prefix}_mlp_W")
     else:
-        st.info(f"The weight matrix is {W.shape[0]} × {W.shape[1]} = {W.size:,} entries — too large to draw; "
+        st.info(f"The weight matrix is {W.shape[0]} × {W.shape[1]} = {W.size:,} entries - too large to draw; "
                 "showing the 25 largest-magnitude weights instead.")
         flat = pd.DataFrame({"Output unit": np.repeat(np.arange(1, W.shape[0] + 1), W.shape[1]),
                              "Input unit": np.tile(np.arange(1, W.shape[1] + 1), W.shape[0]),
@@ -191,10 +191,10 @@ def _history_tab(bundle, key_prefix: str) -> None:
     metric_row([
         ("Epochs run", f"{len(ep)}"),
         ("Final train loss", f"{hist['train_loss'][-1]:.4f}"),
-        ("Final val loss", f"{hist['val_loss'][-1]:.4f}" if hist.get("val_loss") else "—"),
+        ("Final val loss", f"{hist['val_loss'][-1]:.4f}" if hist.get("val_loss") else "-"),
         ("Final train accuracy", f"{hist['train_acc'][-1]:.4f}"),
-        ("Final val accuracy", f"{hist['val_acc'][-1]:.4f}" if hist.get("val_acc") else "—"),
-        ("Best validation-loss epoch", f"{best_epoch}" if best_epoch else "—"),
+        ("Final val accuracy", f"{hist['val_acc'][-1]:.4f}" if hist.get("val_acc") else "-"),
+        ("Best validation-loss epoch", f"{best_epoch}" if best_epoch else "-"),
     ])
     c1, c2 = st.columns(2)
     with c1:
@@ -222,7 +222,7 @@ def _history_tab(bundle, key_prefix: str) -> None:
     st.caption("The curves come from a training run that held out 15% of the **training** split as a validation fold "
                "(stratified). The model evaluated on the test split is then retrained on the full training split with "
                "the same initialisation and number of epochs. A validation loss that turns upward while training loss "
-               "keeps falling means overfitting — reduce epochs, add dropout or weight decay, or shrink the network.")
+               "keeps falling means overfitting - reduce epochs, add dropout or weight decay, or shrink the network.")
     if hist.get("val_loss") and len(hist["val_loss"]) > 5:
         gap = hist["val_acc"][-1] - hist["val_acc"][best_epoch - 1]
         if gap < -0.01:
@@ -257,7 +257,7 @@ def _inspector_tab(bundle, key_prefix: str) -> None:
         ("Cross-entropy loss (this row)", f"{grad['loss']:.4f}"),
     ])
 
-    st.markdown("**Forward pass, layer by layer** — every number is computed by pushing this single observation "
+    st.markdown("**Forward pass, layer by layer** - every number is computed by pushing this single observation "
                 "through the trained network.")
     rows = []
     for t in trace:
@@ -298,7 +298,7 @@ def _inspector_tab(bundle, key_prefix: str) -> None:
     st.caption("The forward pass is just a chain of matrix multiplications and element-wise activations; the input "
                "layer is the (scaled) feature vector, the output layer gives class probabilities.")
 
-    st.markdown("**Backward pass (backpropagation) for this observation** — gradients of the cross-entropy loss "
+    st.markdown("**Backward pass (backpropagation) for this observation** - gradients of the cross-entropy loss "
                 "with respect to every layer's weights and biases, computed by PyTorch autograd.")
     grows = []
     for g, layer in zip(grad["grads"], est.architecture()):
@@ -327,7 +327,7 @@ def _sensitivity_tab(bundle, key_prefix: str) -> None:
     n_rep = p_slider("Permutation repeats", 3, 20, key="mlp_perm_n", default=6, step=1)
     cache = f"mlp_perm_{bundle.signature}_{n_rep}"
     if cache not in st.session_state:
-        with st.spinner("Shuffling each feature on the test split …"):
+        with st.spinner("Shuffling each feature on the test split ..."):
             pi = permutation_importance(est, Xte, bundle.y_test, n_repeats=int(n_rep), random_state=42,
                                         scoring=lambda e, X_, y_: accuracy_score(y_, e.predict(X_)), n_jobs=1)
         st.session_state[cache] = {"mean": pi.importances_mean, "std": pi.importances_std}
@@ -350,7 +350,7 @@ def _sensitivity_tab(bundle, key_prefix: str) -> None:
 
 def render() -> None:
     page_header(
-        "Multilayer Perceptron",
+        "Multilayer Perceptron (MLP)",
         "A feed-forward neural network in PyTorch: layers of weighted sums followed by non-linear activations, "
         "trained by backpropagation and gradient-based optimisers. Build the architecture, watch the loss curves, "
         "inspect the weights and follow one observation through the forward and backward pass.",
@@ -381,7 +381,7 @@ def render() -> None:
                 act = p_selectbox("Activation", ACTIVATIONS, key=f"mlp_act_{i}", default="relu",
                                   format_func=lambda a: ACT_LABEL.get(a, a))
                 drop = p_slider("Dropout", 0.0, 0.5, key=f"mlp_drop_{i}", default=0.0, step=0.05,
-                                help="During training, randomly zeroes this fraction of the layer's outputs — a "
+                                help="During training, randomly zeroes this fraction of the layer's outputs - a "
                                      "regulariser. Dropout is automatically switched off for evaluation.")
                 hidden.append(int(units)); activations.append(act); dropouts.append(float(drop))
         st.caption(f"Input: **{len(split['feature_names'])}** features → hidden: "
@@ -436,7 +436,7 @@ def render() -> None:
     if clicked or st.session_state.get("mlp_bundle") is None or \
             st.session_state.get("mlp_ds_sig") != data_signature(split):
         try:
-            with st.spinner("Training the PyTorch network …"):
+            with st.spinner("Training the PyTorch network ..."):
                 train()
             st.session_state["mlp_ds_sig"] = data_signature(split)
         except Exception as exc:
@@ -452,7 +452,7 @@ def render() -> None:
         ("Train accuracy (all train rows)", f"{accuracy_score(bundle.y_train, bundle.y_pred_train):.4f}"),
         ("Trainable parameters", f"{_n_params(est):,}"),
         ("Final train loss", f"{hist['train_loss'][-1]:.4f}"),
-        ("Final validation loss", f"{hist['val_loss'][-1]:.4f}" if hist.get("val_loss") else "—"),
+        ("Final validation loss", f"{hist['val_loss'][-1]:.4f}" if hist.get("val_loss") else "-"),
         ("Training time", f"{est.fit_time_:.2f} s"),
     ])
     st.markdown(f"**Trained network:** `{_arch_summary(est)}` · optimizer **{est.optimizer}**, lr {est.lr:g}, "
@@ -480,11 +480,11 @@ $W^{[l]}$ has shape (units in layer $l$) × (units in layer $l-1$), $b^{[l]}$ is
 For the input layer $a^{[0]}$ is the feature vector (the scaled features on this page).
 
 **Activations.**
-- **ReLU** $g(z)=\max(0,z)$ — cheap, no vanishing gradient for positive inputs; the standard default.
-- **Leaky ReLU** $g(z)=\max(0.01z, z)$ — keeps a small gradient for negative inputs (avoids dead units).
-- **Tanh** $g(z)=\frac{e^z-e^{-z}}{e^z+e^{-z}} \in (-1,1)$ — zero-centred, saturates at both ends.
-- **Sigmoid** $g(z)=\frac{1}{1+e^{-z}} \in (0,1)$ — saturates easily; rarely used in hidden layers nowadays.
-- **ELU** — smooth version of ReLU for negative inputs.
+- **ReLU** $g(z)=\max(0,z)$ - cheap, no vanishing gradient for positive inputs; the standard default.
+- **Leaky ReLU** $g(z)=\max(0.01z, z)$ - keeps a small gradient for negative inputs (avoids dead units).
+- **Tanh** $g(z)=\frac{e^z-e^{-z}}{e^z+e^{-z}} \in (-1,1)$ - zero-centred, saturates at both ends.
+- **Sigmoid** $g(z)=\frac{1}{1+e^{-z}} \in (0,1)$ - saturates easily; rarely used in hidden layers nowadays.
+- **ELU** - smooth version of ReLU for negative inputs.
 
 **Output layer and loss.** The last layer has one logit $z_k$ per class. Softmax converts logits to
 probabilities:
@@ -501,16 +501,16 @@ $$\delta^{[l]} = \left(W^{[l+1]\top}\delta^{[l+1]}\right)\odot g'^{[l]}\!\left(z
 $$\frac{\partial L}{\partial W^{[l]}} = \delta^{[l]}\,a^{[l-1]\top}, \qquad
 \frac{\partial L}{\partial b^{[l]}} = \delta^{[l]}$$
 The *Forward pass & backprop* tab shows these gradients for one real test observation: `‖∂L/∂W‖` per layer is
-the length of the gradient vector — how strongly the loss would respond to changing that layer's weights.
+the length of the gradient vector - how strongly the loss would respond to changing that layer's weights.
 
 **Optimisers** (all perform $W \leftarrow W - \eta\,\nabla_W L$ with different step rules):
 - **SGD:** plain gradient descent on mini-batches.
-- **Momentum:** $v \leftarrow \beta v + \nabla_W L$, $W \leftarrow W - \eta v$ with $\beta = 0.9$ — smooths noisy
+- **Momentum:** $v \leftarrow \beta v + \nabla_W L$, $W \leftarrow W - \eta v$ with $\beta = 0.9$ - smooths noisy
   zig-zags and accelerates along consistent directions.
 - **RMSprop:** divides the step by a running average of squared gradients, giving each weight its own
   adaptive learning rate.
 - **Adam:** keeps running averages of both the gradient (first moment) and its square (second moment) with
-  bias correction and takes a step proportional to $\hat{m}/(\sqrt{\hat{v}}+\epsilon)$ — fast and robust.
+  bias correction and takes a step proportional to $\hat{m}/(\sqrt{\hat{v}}+\epsilon)$ - fast and robust.
 
 **Epochs and batches.** One **epoch** is one pass over the training data. With mini-batch size $B$ the
 optimiser performs $\lceil N/B\rceil$ updates per epoch. Small batches give many noisy updates (faster early
@@ -520,7 +520,7 @@ training data and on a held-out validation fold to produce the loss/accuracy cur
 **Regularisation.**
 - **Dropout** $p$: at each training step, randomly zero a fraction $p$ of a layer's activations (and rescale
   the rest). This prevents units from co-adapting. Dropout is disabled at evaluation.
-- **Weight decay** $\lambda$: adds $\lambda W$ to the gradient, equivalent to an L2 penalty $\frac{\lambda}{2}\|W\|^2$ —
+- **Weight decay** $\lambda$: adds $\lambda W$ to the gradient, equivalent to an L2 penalty $\frac{\lambda}{2}\|W\|^2$ -
   it keeps weights small and smooths the learned function.
 - **Early stopping:** stop when validation loss stops improving (see *Training history*).
 - Smaller networks / fewer epochs reduce capacity and overfitting.
@@ -531,7 +531,7 @@ continuous function (universal approximation) and the 2D/3D studio's decision re
 boundaries rather than straight lines.
 
 **Decision boundary.** For two chosen features the studio holds the remaining features at a reference value
-and colours every point of the grid with the network's prediction — the MLP is always trained on **all**
+and colours every point of the grid with the network's prediction - the MLP is always trained on **all**
 selected features, not only the two plotted ones.
 """)
 

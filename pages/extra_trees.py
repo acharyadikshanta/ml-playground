@@ -1,4 +1,4 @@
-"""Extra Trees — extremely randomised trees and a head-to-head comparison with Random Forest."""
+"""Extra Trees - extremely randomised trees and a head-to-head comparison with Random Forest."""
 
 from __future__ import annotations
 
@@ -102,7 +102,7 @@ def _compare_tab(bundle, key_prefix: str) -> None:
     ix, iy = fn.index(fx), fn.index(fy)
     cache = f"et_vs_rf_{data_signature(split)}_{et.n_estimators}_{et.criterion}_{et.max_depth}_{et.max_features}_{et.min_samples_leaf}_{et.bootstrap}_{et.min_samples_split}_{fx}_{fy}"
     if run or cache not in st.session_state:
-        with st.spinner("Training Random Forest and Extra Trees side by side …"):
+        with st.spinner("Training Random Forest and Extra Trees side by side ..."):
             common = dict(n_estimators=int(et.n_estimators), criterion=et.criterion, max_depth=et.max_depth,
                           min_samples_split=int(et.min_samples_split), min_samples_leaf=int(et.min_samples_leaf),
                           max_features=et.max_features, bootstrap=bool(et.bootstrap),
@@ -163,7 +163,7 @@ def _compare_tab(bundle, key_prefix: str) -> None:
             fig = v2.decision_slice_2d(pred.predict, bundle.X_train, bundle.y_train, bundle.X_test, bundle.y_test,
                                        ix, iy, fn, [str(c) for c in bundle.class_names], mode="regions",
                                        n_grid=36, ref_values=ref, point_size=5,
-                                       title=f"{name} — decision regions on '{fx}' vs '{fy}'", height=430)
+                                       title=f"{name} - decision regions on '{fx}' vs '{fy}'", height=430)
             render_chart(fig, key=f"{key_prefix}_et_vs_rf_regions_{name.split()[0]}")
     note = p_selectbox("Show classification result detail for", ["Summary only", "Random Forest", "Extra Trees"],
                        key="et_vs_detail", default="Summary only")
@@ -185,7 +185,7 @@ def render() -> None:
     page_header(
         "Extra Trees",
         "Extremely Randomised Trees: like a Random Forest, but each split threshold is drawn at random instead of "
-        "searched. More randomness per tree, lower variance, faster training — compare it directly with Random Forest.",
+        "searched. More randomness per tree, lower variance, faster training - compare it directly with Random Forest.",
     )
 
     bundle_in = dataset_bar("et", task="Classification",
@@ -248,11 +248,11 @@ def render() -> None:
 
     clicked = training_panel("et_train", "Train Extra Trees",
                              note="No threshold search per feature: each candidate feature gets one random threshold, "
-                                  "then the best of those candidates is used — much cheaper than Random Forest.")
+                                  "then the best of those candidates is used - much cheaper than Random Forest.")
     if clicked or st.session_state.get("et_bundle") is None or \
             st.session_state.get("et_ds_sig") != data_signature(split):
         try:
-            with st.spinner("Growing the Extra Trees ensemble …"):
+            with st.spinner("Growing the Extra Trees ensemble ..."):
                 train()
                 st.session_state["et_ds_sig"] = data_signature(split)
         except Exception as exc:
@@ -294,10 +294,10 @@ It differs from Random Forest in **two** places, both pushing randomness further
    Trees, for each of the $m$ candidate features a **single random threshold** is drawn uniformly between
    the feature's minimum and maximum in the node, and the best of those $m$ random splits is used:
    $$s^* = \arg\min_{j \in \mathcal{F},\ t \sim U(x_j^{\min}, x_j^{\max})}\ \text{Impurity}(j, t)$$
-   No sorting, no threshold sweep — much faster per node.
+   No sorting, no threshold sweep - much faster per node.
 2. **No bootstrap by default.** Every tree is grown on the *entire* training set. Diversity comes purely
    from random thresholds and random feature subsets, not from resampling. (Bootstrap and OOB can still be
-   enabled — the checkbox does exactly that.)
+   enabled - the checkbox does exactly that.)
 
 **Why it works.** A decision tree is unstable: change a threshold slightly and the predictions change.
 Extra Trees randomise *harder*, so each individual tree has **higher variance** but **lower bias** than an
@@ -307,16 +307,16 @@ lower correlation $\rho$ is valuable, so the averaged Extra Trees ensemble often
 Forest, and it usually trains faster.
 
 **When to prefer which.**
-- **Extra Trees** — faster training, slightly stronger variance reduction, good when features are noisy or
+- **Extra Trees** - faster training, slightly stronger variance reduction, good when features are noisy or
   many; can underperform on datasets where only a few precise thresholds carry the signal (the random
   thresholds add bias).
-- **Random Forest** — tends to be slightly more accurate on clean, lower-dimensional tabular data and
+- **Random Forest** - tends to be slightly more accurate on clean, lower-dimensional tabular data and
   supports OOB estimates natively (with bootstrap); the `bootstrap` checkbox lets you switch ET to that mode too.
 
 **Feature importance.** As in Random Forest, impurity-based importance is the (averaged, normalised) total
 weighted impurity decrease attributed to each feature across all splits. With random thresholds the
 impurity decreases are noisier, but averaged over hundreds of trees the ranking stabilises and is
-comparable to RF's — check whether both ensembles agree on the most important features.
+comparable to RF's - check whether both ensembles agree on the most important features.
 
 **Decision boundaries.** Averaging many trees that each partition the space into rectangles produces a
 smooth-looking boundary that can be non-linear and locally adaptive; comparing the two boundary panels in

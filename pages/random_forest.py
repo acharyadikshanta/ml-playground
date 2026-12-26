@@ -1,4 +1,4 @@
-"""Random Forest — bagging, random feature selection, voting, OOB and confidence."""
+"""Random Forest - bagging, random feature selection, voting, OOB and confidence."""
 
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ def _tree_tab(bundle, key_prefix: str) -> None:
         ("Mean confidence (vote share)", f"{conf_mean.mean() * 100:.1f}%"),
     ])
     st.caption("The forest's prediction is the **majority vote** (equivalently the average predicted probability) "
-               "of all trees. A single tree is worse than the ensemble on average — averaging many decorrelated "
+               "of all trees. A single tree is worse than the ensemble on average - averaging many decorrelated "
                "trees cancels their individual errors. That is why an individual tree can disagree with the forest "
                "on some rows.")
 
@@ -95,7 +95,7 @@ def _tree_tab(bundle, key_prefix: str) -> None:
     if show_tree:
         t = trees[sel]
         s = tree_stats(t)
-        st.markdown(f"**Complete tree #{sel}** — depth {s['depth']}, {s['leaves']} leaves, {s['nodes']} nodes. "
+        st.markdown(f"**Complete tree #{sel}** - depth {s['depth']}, {s['leaves']} leaves, {s['nodes']} nodes. "
                     f"(RF trees are grown on a bootstrap sample with random feature subsets at each split, so many "
                     f"are deep and bushy.)")
         render_tree(t, bundle.feature_names, bundle.class_names, key=f"{key_prefix}_rf_single_tree",
@@ -125,7 +125,7 @@ def _estimators_tab(bundle, key_prefix: str) -> None:
     if run or cache_key not in st.session_state:
         rows = []
         jobs = -1 if len(Xtr) >= 5000 else 1
-        with st.spinner("Growing forests of increasing size …"):
+        with st.spinner("Growing forests of increasing size ..."):
             for n in grid:
                 m = RandomForestClassifier(
                     n_estimators=int(n), criterion=est.criterion, max_depth=est.max_depth,
@@ -155,7 +155,7 @@ def _estimators_tab(bundle, key_prefix: str) -> None:
                       height=440, legend=dict(orientation="h", y=1.02, x=0.5, xanchor="center"))
     render_chart(fig, key=f"{key_prefix}_rf_est_curve")
     show_dataframe(df.round(4))
-    st.caption("More trees never hurt accuracy in expectation — the averaging variance shrinks monotonically — "
+    st.caption("More trees never hurt accuracy in expectation - the averaging variance shrinks monotonically - "
                "but returns flatten quickly, while training and prediction time grow linearly. The usual advice "
                "is the smallest number beyond which the OOB/test curve is flat (often 100–300 trees).")
 
@@ -168,7 +168,7 @@ def _importance_tab(bundle, key_prefix: str) -> None:
     n_rep = p_slider("Permutation repeats", 3, 20, key="rf_perm_n", default=8, step=1)
     cache_key = f"rf_perm_{bundle.signature}_{n_rep}"
     if cache_key not in st.session_state:
-        with st.spinner("Permuting each feature on the test split …"):
+        with st.spinner("Permuting each feature on the test split ..."):
             pi = permutation_importance(est, Xte, bundle.y_test, n_repeats=int(n_rep), random_state=42,
                                         scoring="accuracy", n_jobs=-1)
         st.session_state[cache_key] = {"mean": pi.importances_mean, "std": pi.importances_std}
@@ -190,10 +190,10 @@ def _importance_tab(bundle, key_prefix: str) -> None:
         df = df.sort_values("Permutation importance (test accuracy drop)", ascending=False)
         show_dataframe(df.round(4))
         st.caption("**Impurity importance** comes for free from the forest: it sums weighted impurity decreases over all "
-                   "splits and is measured on the training data — it favours continuous and high-cardinality features. "
+                   "splits and is measured on the training data - it favours continuous and high-cardinality features. "
                    "**Permutation importance** shuffles one feature's values in the test set and measures how much "
                    "test accuracy drops; a value near 0 (or negative) means the forest barely relies on that feature "
-                   "for generalisation. Rankings often differ — trust permutation importance when they do.")
+                   "for generalisation. Rankings often differ - trust permutation importance when they do.")
     else:
         show_dataframe(pd.DataFrame({"Feature": bundle.feature_names, "Permutation importance": res["mean"],
                                      "Std": res["std"]}).round(4))
@@ -207,7 +207,7 @@ def _importance_tab(bundle, key_prefix: str) -> None:
     n_rep = p_slider("Permutation repeats", 3, 20, key="rf_perm_n", default=8, step=1)
     cache_key = f"rf_perm_{bundle.signature}_{n_rep}"
     if cache_key not in st.session_state:
-        with st.spinner("Permuting each feature on the test split …"):
+        with st.spinner("Permuting each feature on the test split ..."):
             pi = permutation_importance(est, Xte, bundle.y_test, n_repeats=int(n_rep), random_state=42,
                                         scoring=lambda e, X_, y_: accuracy_score(y_, e.predict(X_)), n_jobs=1)
         st.session_state[cache_key] = {"mean": pi.importances_mean, "std": pi.importances_std}
@@ -229,10 +229,10 @@ def _importance_tab(bundle, key_prefix: str) -> None:
         df = df.sort_values("Permutation importance (test accuracy drop)", ascending=False)
         show_dataframe(df.round(4))
         st.caption("**Impurity importance** comes for free from the forest: it sums weighted impurity decreases over all "
-                   "splits and is measured on the training data — it favours continuous and high-cardinality features. "
+                   "splits and is measured on the training data - it favours continuous and high-cardinality features. "
                    "**Permutation importance** shuffles one feature's values in the test set and measures how much "
                    "test accuracy drops; a value near 0 (or negative) means the forest barely relies on that feature "
-                   "for generalisation. Rankings often differ — trust permutation importance when they do.")
+                   "for generalisation. Rankings often differ - trust permutation importance when they do.")
     else:
         show_dataframe(pd.DataFrame({"Feature": bundle.feature_names, "Permutation importance": res["mean"],
                                      "Std": res["std"]}).round(4))
@@ -272,7 +272,7 @@ def render() -> None:
         with c4:
             max_features = p_selectbox("Features per split (max_features)", MF_OPTIONS, key="rf_max_features",
                                        default="sqrt",
-                                       help="sqrt = √d features considered at each split — the standard source of "
+                                       help="sqrt = √d features considered at each split - the standard source of "
                                             "tree decorrelation. Without it, the forest becomes bagging.")
         d1, d2, d3, d4 = st.columns(4)
         with d1:
@@ -309,12 +309,12 @@ def render() -> None:
                   extras={"target": split["bundle"]["target"]})
 
     clicked = training_panel("rf_train", "Train random forest",
-                             note="Each tree is grown on its own bootstrap sample and feature subsets — training "
+                             note="Each tree is grown on its own bootstrap sample and feature subsets - training "
                                   "happens in parallel across CPU cores.")
     if clicked or st.session_state.get("rf_bundle") is None or \
             st.session_state.get("rf_ds_sig") != data_signature(split):
         try:
-            with st.spinner("Growing the forest …"):
+            with st.spinner("Growing the forest ..."):
                 train()
                 st.session_state["rf_ds_sig"] = data_signature(split)
         except Exception as exc:
@@ -335,7 +335,7 @@ def render() -> None:
     if oob_score is not None:
         st.caption(f"**Out-of-bag score = {oob_score:.4f}** vs test accuracy {bundle.metrics['accuracy']:.4f}. "
                    "OOB is computed on the training split only (each row predicted by the trees that never saw it), "
-                   "so it is an almost-free estimate of generalisation and is usually close to — but not exactly — "
+                   "so it is an almost-free estimate of generalisation and is usually close to - but not exactly - "
                    "the test score.")
 
     section("Results", "Metrics on the test split, then the 2D/3D Visualization Studio, the individual-tree "
@@ -360,18 +360,18 @@ exactly that.
 **Bagging (bootstrap aggregating).** For $b = 1,\dots,B$:
 1. Draw a bootstrap sample of size $N$ from the training set **with replacement**. On average each tree
    sees $\approx 63.2\%$ of the rows; the leftover $\approx 36.8\%$ are that tree's **out-of-bag (OOB)** rows.
-2. Grow a decision tree on that sample — normally deep and unpruned.
+2. Grow a decision tree on that sample - normally deep and unpruned.
 3. **Random feature selection:** at every split only a random subset of $m$ of the $d$ features is
    considered (default $m=\sqrt{d}$ for classification). If the data has one very strong feature, every
    tree would otherwise split on it first and the trees would be nearly identical ($\rho \approx 1$).
    Restricting the candidate features forces diversity.
-4. The tree grows fully (no pruning) — individual trees overfit, but their *average* does not.
+4. The tree grows fully (no pruning) - individual trees overfit, but their *average* does not.
 
-**Prediction — majority vote.**
+**Prediction - majority vote.**
 $$\hat{y}(x) = \arg\max_{c}\ \sum_{b=1}^{B} \mathbb{1}\!\left[T_b(x)=c\right]
 \qquad\text{or equivalently}\qquad
 \hat{p}(x)_c = \frac1B\sum_{b=1}^{B} \hat{p}_{b,c}(x)$$
-Scikit-learn averages the class probabilities of the trees and takes the argmax — soft voting. The
+Scikit-learn averages the class probabilities of the trees and takes the argmax - soft voting. The
 fraction of trees voting for the winning class is the forest's **confidence** (the vote share). It is not
 a calibrated probability, but it is a useful ranking of certainty.
 
@@ -389,12 +389,12 @@ one feature's values in the test set and measures the drop in accuracy, which is
 each feature's contribution to generalisation.
 
 **Important hyperparameters.**
-- `n_estimators` — more trees = lower variance, diminishing returns, more compute. Won't overfit by itself.
-- `max_depth`, `min_samples_leaf`, `min_samples_split` — constrain individual trees (more regularisation).
-- `max_features` — smaller = more decorrelation and randomness, lower correlation $\rho$, slightly higher
+- `n_estimators` - more trees = lower variance, diminishing returns, more compute. Won't overfit by itself.
+- `max_depth`, `min_samples_leaf`, `min_samples_split` - constrain individual trees (more regularisation).
+- `max_features` - smaller = more decorrelation and randomness, lower correlation $\rho$, slightly higher
   individual-tree bias.
-- `bootstrap=False` — turns off bagging; each tree sees all rows (still with random features).
-- `criterion` — gini/entropy/log_loss for split quality.
+- `bootstrap=False` - turns off bagging; each tree sees all rows (still with random features).
+- `criterion` - gini/entropy/log_loss for split quality.
 
 **Decision regions.** Each tree partitions the space into rectangles; the forest averages hundreds of them,
 so its boundary is a smooth-looking staircase that can approximate curved/non-linear boundaries far

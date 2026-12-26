@@ -1,8 +1,7 @@
-"""Shared visualization utilities for the ML Playground.
+"""Shared Plotly visualization helpers for the ML Playground.
 
-All functions return Plotly figure objects so they render consistently and
-interactively across pages. Colors are chosen to work in both light and dark
-Streamlit themes.
+All functions return Plotly figures so pages render them consistently. The
+palette is chosen to work in both light and dark Streamlit themes.
 """
 
 from __future__ import annotations
@@ -13,18 +12,18 @@ import numpy as np
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
-# A brand-neutral, colorblind-friendly palette that works in light and dark.
+# Colorblind-friendly palette that works in light and dark themes.
 PALETTE = [
-    "#1f77b4",  # blue
-    "#ff7f0e",  # orange
-    "#2ca02c",  # green
-    "#d62728",  # red
-    "#9467bd",  # purple
-    "#8c564b",  # brown
-    "#e377c2",  # pink
-    "#7f7f7f",  # gray
-    "#bcbd22",  # olive
-    "#17becf",  # cyan
+    "#1f77b4",
+    "#ff7f0e",
+    "#2ca02c",
+    "#d62728",
+    "#9467bd",
+    "#8c564b",
+    "#e377c2",
+    "#7f7f7f",
+    "#bcbd22",
+    "#17becf",
 ]
 
 TEMPLATE = "plotly_white"

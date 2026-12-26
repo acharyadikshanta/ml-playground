@@ -1,4 +1,4 @@
-"""Model Evaluation — read real classification and regression diagnostics like a analyst."""
+"""Model Evaluation - classification and regression diagnostics."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ DEPTH_OPTIONS = ["None (unlimited)", "2", "3", "5", "10", "20"]
 
 CLS_EXPLAIN = [
     ("Accuracy", "accuracy", "Of all test predictions, the share that were correct. Simple, but misleading when one class "
-                             "dominates — a model that always predicts the majority class can score high accuracy."),
+                             "dominates - a model that always predicts the majority class can score high accuracy."),
     ("Precision", "precision", "When the model predicts a class, how often it is right. High precision = few false alarms. "
                                 "For multiclass targets this is the support-weighted average over classes."),
     ("Recall", "recall", "Of the rows that truly belong to a class, how many the model found. High recall = few missed "
@@ -134,16 +134,16 @@ def _metric_guide_cls(bundle) -> None:
     st.markdown("**Confusion matrix (counts):**")
     show_dataframe(q)
 
-    # Plain-language reading aids computed from the real numbers.
+    # Short reading notes derived from the actual metric values.
     acc = float(m.get("accuracy", 0.0)); prec = float(m.get("precision", 0.0))
     rec = float(m.get("recall", 0.0)); f1 = float(m.get("f1", 0.0))
     majority = float(np.bincount(y_test).max() / max(len(y_test), 1))
     notes = []
     if acc <= majority + 0.02:
-        notes.append(f"Accuracy ({acc:.3f}) is barely above the majority-class baseline ({majority:.3f}) — the model is "
+        notes.append(f"Accuracy ({acc:.3f}) is barely above the majority-class baseline ({majority:.3f}) - the model is "
                      "hardly beating 'always predict the most common class'.")
     if prec - rec > 0.12:
-        notes.append("Precision is clearly higher than recall: the model is conservative — when it predicts a class it is "
+        notes.append("Precision is clearly higher than recall: the model is conservative - when it predicts a class it is "
                      "usually right, but it misses many true cases. Lower the decision threshold to trade precision for recall.")
     elif rec - prec > 0.12:
         notes.append("Recall is clearly higher than precision: the model flags many cases but also raises many false alarms. "
@@ -155,9 +155,9 @@ def _metric_guide_cls(bundle) -> None:
         elif auc_v >= 0.8:
             notes.append(f"ROC-AUC = {auc_v:.3f}: good separation; there is some overlap between the classes' scores.")
         elif auc_v >= 0.65:
-            notes.append(f"ROC-AUC = {auc_v:.3f}: modest separation — the scores of the classes overlap substantially.")
+            notes.append(f"ROC-AUC = {auc_v:.3f}: modest separation - the scores of the classes overlap substantially.")
         else:
-            notes.append(f"ROC-AUC = {auc_v:.3f}: weak separation — close to random ranking (0.5).")
+            notes.append(f"ROC-AUC = {auc_v:.3f}: weak separation - close to random ranking (0.5).")
     if abs(prec - rec) <= 0.12 and f1 >= 0.8:
         notes.append(f"F1 = {f1:.3f}: precision and recall are balanced and both high.")
     for note in notes:
@@ -182,18 +182,18 @@ def _metric_guide_reg(bundle) -> None:
     r2 = float(m["r2"])
     notes = []
     if r2 >= 0.9:
-        notes.append(f"R² = {r2:.3f}: the model explains about {r2 * 100:.0f}% of the variance of the target — an excellent fit.")
+        notes.append(f"R² = {r2:.3f}: the model explains about {r2 * 100:.0f}% of the variance of the target - an excellent fit.")
     elif r2 >= 0.6:
-        notes.append(f"R² = {r2:.3f}: the model explains about {r2 * 100:.0f}% of the variance — a useful fit, with room to improve.")
+        notes.append(f"R² = {r2:.3f}: the model explains about {r2 * 100:.0f}% of the variance - a useful fit, with room to improve.")
     elif r2 >= 0.0:
-        notes.append(f"R² = {r2:.3f}: only a small share ({r2 * 100:.0f}%) of the variance is explained — check the residual "
+        notes.append(f"R² = {r2:.3f}: only a small share ({r2 * 100:.0f}%) of the variance is explained - check the residual "
                      "plots for missed structure.")
     else:
         notes.append(f"R² = {r2:.3f} is negative: on the test split the model is worse than always predicting the mean. "
                      "Consider a different algorithm, feature engineering or more data.")
     notes.append(f"RMSE = {m['rmse']:.4f}: typical prediction error is about {m['rmse']:.4f} target units; MAE = {m['mae']:.4f}.")
     if abs(resid.mean()) < 0.1 * resid.std():
-        notes.append("The mean residual is close to zero — no obvious systematic over- or under-prediction.")
+        notes.append("The mean residual is close to zero - no obvious systematic over- or under-prediction.")
     else:
         notes.append(f"The mean residual is {resid.mean():+.4f}, not zero: the model systematically "
                      f"{'under-predicts' if resid.mean() > 0 else 'over-predicts'} on the test split.")
@@ -269,7 +269,7 @@ def _plots_tab(bundle, split: dict, ix: int, iy: int) -> None:
                                          line=dict(color=v2.PALETTE[0], width=3)))
                 fig.add_trace(go.Scatter(x=[0, 1], y=[0, 1], mode="lines", name="Random (AUC = 0.5)",
                                          line=dict(color="#94a3b8", dash="dash")))
-                fig.update_layout(title="ROC curve — TPR vs FPR at every threshold", xaxis_title="False positive rate",
+                fig.update_layout(title="ROC curve - TPR vs FPR at every threshold", xaxis_title="False positive rate",
                                   yaxis_title="True positive rate", height=420,
                                   legend=dict(orientation="h", y=-0.2, x=0.5, xanchor="center"))
                 render_chart(fig, key="eval_roc")
@@ -356,7 +356,7 @@ def _view_3d_tab(bundle, split: dict, ix: int, iy: int, iz: int) -> None:
         fig = v3.prediction_regions_3d(bundle.predictor.predict, X_tr, bundle.y_train, X_te, bundle.y_test, fn,
                                        (ix, iy, iz), [str(c) for c in bundle.class_names], mode="regions", n_grid=16,
                                        ref_values=ref, point_size=4.5, height=600,
-                                       title=f"{bundle.name} — 3D decision planes ({fn[ix]}, {fn[iy]}, {fn[iz]})")
+                                       title=f"{bundle.name} - 3D decision planes ({fn[ix]}, {fn[iy]}, {fn[iz]})")
         render_chart(fig, key="eval_3d_cls")
         st.caption("Coloured planes show the model's actual predictions across the three chosen features at the median "
                    "of every other feature. The binary threshold is respected. Rotate, zoom and pan; hover for values.")
@@ -364,7 +364,7 @@ def _view_3d_tab(bundle, split: dict, ix: int, iy: int, iz: int) -> None:
         fig = v3.regression_surface_3d(bundle.predictor.predict, X_te, bundle.y_test, fn, dims=(ix, iy),
                                        y_pred=bundle.predictor.predict(X_te), n_grid=26, ref_values=ref,
                                        show_errors=True, max_error_lines=60, height=600,
-                                       title=f"{bundle.name} — prediction surface & residual stems ({fn[ix]}, {fn[iy]})")
+                                       title=f"{bundle.name} - prediction surface & residual stems ({fn[ix]}, {fn[iy]})")
         render_chart(fig, key="eval_3d_reg")
         st.caption(f"The surface varies `{fn[ix]}` and `{fn[iy]}` while the other features (including `{fn[iz]}`) are held "
                    "at their medians; red stems connect test points to the model's full-feature predictions.")
@@ -372,7 +372,7 @@ def _view_3d_tab(bundle, split: dict, ix: int, iy: int, iz: int) -> None:
 
 def render() -> None:
     page_header(
-        "Model Evaluation",
+        "Evaluation",
         "Evaluate a model the way an analyst does: pick a dataset and algorithm, train it on the shared split, then read "
         "the metrics, confusion matrix, threshold trade-offs, ROC/PR curves and residual diagnostics with plain-language "
         "explanations of what every number means.",
@@ -422,7 +422,7 @@ def render() -> None:
             if task == "Classification":
                 threshold = float(p_slider("Classification threshold (prob ≥ t → class 1)", 0.0, 1.0,
                                            key="eval_threshold", default=0.5, step=0.01,
-                                           help="Applied live to the positive-class probability — no retraining. Applies "
+                                           help="Applied live to the positive-class probability - no retraining. Applies "
                                                 "to binary targets only."))
             else:
                 threshold = float(p_state("eval_threshold", 0.5))
@@ -444,7 +444,7 @@ def render() -> None:
             or cur.extras.get("algo") != algo or cur.task != task)
     if need:
         try:
-            with st.spinner(f"Training {algo} and computing diagnostics …"):
+            with st.spinner(f"Training {algo} and computing diagnostics ..."):
                 if task == "Classification":
                     est = _build_classifier(algo, max_iter, k, depth, rf_n, rs, n_classes)
                 else:
@@ -473,7 +473,7 @@ def render() -> None:
             ("Precision", f"{m['precision']:.4f}"),
             ("Recall", f"{m['recall']:.4f}"),
             ("F1-score", f"{m['f1']:.4f}"),
-            ("ROC-AUC", f"{m['roc_auc']:.4f}" if m.get("roc_auc") is not None and np.isfinite(m["roc_auc"]) else "—"),
+            ("ROC-AUC", f"{m['roc_auc']:.4f}" if m.get("roc_auc") is not None and np.isfinite(m["roc_auc"]) else "-"),
             ("Threshold", f"{threshold:.2f}" if bundle.is_binary else "n/a (multiclass)"),
         ]
         metric_row(items)
@@ -533,9 +533,9 @@ $$\text{Accuracy} = \frac{TP+TN}{TP+TN+FP+FN}, \qquad
 $$\text{F1} = 2\cdot\frac{\text{Precision}\cdot\text{Recall}}{\text{Precision}+\text{Recall}},
 \qquad \text{FPR} = \frac{FP}{FP+TN}.$$
 
-- **Accuracy** answers "how often is the prediction right?" — optimistic on imbalanced data.
-- **Precision** answers "when the model says positive, how often is it right?" — matters when false alarms are costly.
-- **Recall** answers "how many real positives did the model catch?" — matters when misses are costly (disease, fraud).
+- **Accuracy** answers "how often is the prediction right?" - optimistic on imbalanced data.
+- **Precision** answers "when the model says positive, how often is it right?" - matters when false alarms are costly.
+- **Recall** answers "how many real positives did the model catch?" - matters when misses are costly (disease, fraud).
 - **F1** balances the two; it is high only when both are high.
 - **ROC curve** plots TPR vs FPR while sweeping the decision threshold; **AUC** is the probability that a random
   positive is scored higher than a random negative. It evaluates *ranking* quality independently of any threshold.

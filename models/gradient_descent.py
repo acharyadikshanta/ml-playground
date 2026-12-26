@@ -1,10 +1,10 @@
-"""Manual Gradient Descent implementations for simple linear regression.
+"""Manual gradient descent implementations for simple linear regression.
 
-Implements Batch, Stochastic, and Mini-Batch Gradient Descent from scratch
-using NumPy. Each optimizer records the full parameter trajectory so the
-Gradient Descent Playground page can animate the optimization visually.
+Batch, stochastic and mini-batch variants written with NumPy. Each run
+records the full parameter trajectory so the Gradient Descent page can
+animate the optimization.
 
-The cost function for simple linear regression is:
+Cost function for simple linear regression:
 
     J(w, b) = (1 / (2 * m)) * sum((w * x_i + b - y_i) ** 2)
 

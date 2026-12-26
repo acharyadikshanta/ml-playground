@@ -1,15 +1,14 @@
-"""Machine Learning Playground — application entry point.
+"""Streamlit entry point for the Machine Learning Playground.
 
-A complete, interactive machine-learning laboratory: shared dataset manager,
-grouped sidebar navigation, a dedicated interactive 2D/3D Data Space Explorer
-and full algorithm pages with real, interactive visualizations.
+Handles shared bootstrap, the dataset/navigation sidebar and central page
+routing through ``st.navigation``.
 """
 
 from __future__ import annotations
 
 import streamlit as st
 
-from utils.state_manager import go_to, init_state, p_radio, get_data_bundle, current_dataset_label
+from utils.state_manager import go_to, init_state, p_radio, get_data_bundle
 
 from pages.dashboard import render as render_dashboard
 from pages.dataset_explorer import render as render_dataset_explorer
@@ -31,48 +30,52 @@ from pages.evaluation import render as render_evaluation
 
 PAGE_TITLE = "Machine Learning Playground"
 
-# (group label, [(page title, renderer)])
+# (group label, [(page title, renderer, url path)])
 NAV_GROUPS = [
     ("Home", [
-        ("Dashboard", render_dashboard),
-        ("Dataset Explorer", render_dataset_explorer),
-        ("Data Space Explorer", render_data_space_explorer),
+        ("Dashboard", render_dashboard, "dashboard"),
+        ("Dataset Explorer", render_dataset_explorer, "dataset-explorer"),
+        ("Data Space Explorer", render_data_space_explorer, "data-space-explorer"),
     ]),
     ("Supervised Learning", [
-        ("Linear Regression", render_linear_regression),
-        ("Logistic Regression", render_logistic_regression),
-        ("K-Nearest Neighbors", render_knn),
-        ("Naive Bayes", render_naive_bayes),
-        ("Support Vector Machine", render_svm),
+        ("Linear Regression", render_linear_regression, "linear-regression"),
+        ("Logistic Regression", render_logistic_regression, "logistic-regression"),
+        ("K-Nearest Neighbors (KNN)", render_knn, "knn"),
+        ("Naive Bayes", render_naive_bayes, "naive-bayes"),
+        ("Support Vector Machine (SVM)", render_svm, "svm"),
+        ("XGBoost", render_xgboost, "xgboost"),
     ]),
     ("Tree-Based Learning", [
-        ("Decision Tree", render_decision_tree),
-        ("Random Forest", render_random_forest),
-        ("Extra Trees", render_extra_trees),
-        ("XGBoost", render_xgboost),
+        ("Decision Tree", render_decision_tree, "decision-tree"),
+        ("Random Forest", render_random_forest, "random-forest"),
+        ("Extra Trees", render_extra_trees, "extra-trees"),
     ]),
     ("Deep Learning", [
-        ("Multilayer Perceptron", render_mlp),
+        ("Multilayer Perceptron (MLP)", render_mlp, "mlp"),
     ]),
     ("Optimization", [
-        ("Gradient Descent", render_gradient_descent),
+        ("Gradient Descent", render_gradient_descent, "gradient-descent"),
     ]),
     ("Model Analysis", [
-        ("Model Comparison", render_model_comparison),
-        ("Data Preprocessing", render_preprocessing),
-        ("Model Evaluation", render_evaluation),
+        ("Preprocessing", render_preprocessing, "preprocessing"),
+        ("Model Comparison", render_model_comparison, "model-comparison"),
+        ("Evaluation", render_evaluation, "evaluation"),
     ]),
 ]
 
-# Flat lookup: title -> (renderer, group)
 PAGES = {}
 for _gname, _pages in NAV_GROUPS:
-    for _title, _fn in _pages:
-        PAGES[_title] = (_fn, _gname)
+    for _title, _fn, _url in _pages:
+        PAGES[_title] = (_fn, _gname, _url)
 
-# Old page titles kept for compatibility with older links/tests.
+# Old page titles kept for compatibility with older links/cards.
 PAGE_ALIASES = {
     "Gradient Descent Playground": "Gradient Descent",
+    "K-Nearest Neighbors": "K-Nearest Neighbors (KNN)",
+    "Support Vector Machine": "Support Vector Machine (SVM)",
+    "Multilayer Perceptron": "Multilayer Perceptron (MLP)",
+    "Data Preprocessing": "Preprocessing",
+    "Model Evaluation": "Evaluation",
 }
 
 
@@ -127,9 +130,9 @@ def render_sidebar(active_page: str) -> None:
         _render_brand_and_dataset()
 
         for group_name, pages in NAV_GROUPS:
-            active_in_group = any(title == active_page for title, _ in pages)
+            active_in_group = any(title == active_page for title, _, _ in pages)
             with st.expander(group_name, expanded=active_in_group):
-                for title, _ in pages:
+                for title, _, _ in pages:
                     st.button(
                         title,
                         key=f"navbtn_{title}",
@@ -140,14 +143,30 @@ def render_sidebar(active_page: str) -> None:
                     )
 
         st.markdown("---")
-        p_radio("Theme", ["Light", "Dark"], key="app_theme",
-                default=st.session_state.get("theme", "Light"),
-                horizontal=True,
-                on_change=lambda: st.session_state.__setitem__(
-                    "theme", st.session_state.get("p_app_theme", "Light")))
-        st.session_state.theme = st.session_state.get("p_app_theme", st.session_state.get("theme", "Light"))
+        p_radio(
+            "Theme", ["Dark", "Light"], key="app_theme",
+            default=st.session_state.get("theme", "Dark"),
+            horizontal=True,
+            on_change=lambda: st.session_state.__setitem__(
+                "theme", st.session_state.get("p_app_theme", "Dark")),
+        )
+        st.session_state.theme = st.session_state.get(
+            "p_app_theme", st.session_state.get("theme", "Dark"))
         st.session_state.dark_theme = st.session_state.theme == "Dark"
-        st.caption("All models and trajectories are computed from real data — no mocked results.")
+        st.caption("All models and trajectories are computed from the loaded data, with no mocked results.")
+
+
+def _build_navigation():
+    sections = {}
+    page_objects = {}
+    for group_name, pages in NAV_GROUPS:
+        items = []
+        for title, renderer, url_path in pages:
+            page = st.Page(renderer, title=title, url_path=url_path)
+            items.append(page)
+            page_objects[title] = page
+        sections[group_name] = items
+    return sections, page_objects
 
 
 def main() -> None:
@@ -158,16 +177,30 @@ def main() -> None:
     )
     init_state()
 
-    active_page = resolve_page(st.session_state.get("current_page", "Dashboard"))
-    st.session_state.current_page = active_page
-
     # Theme must be resolved before CSS is injected.
-    st.session_state.theme = st.session_state.get("p_app_theme", st.session_state.get("theme", "Light"))
-    st.session_state.dark_theme = st.session_state.theme == "Dark"
+    theme = st.session_state.get("p_app_theme", st.session_state.get("theme", "Dark"))
+    if theme not in ("Dark", "Light"):
+        theme = "Dark"
+    st.session_state.theme = theme
+    st.session_state.dark_theme = theme == "Dark"
     from utils.ui import apply_theme
     apply_theme()
 
-    # Used by the dashboard progress checklist.
+    # Hidden st.navigation disables Streamlit's automatic pages/ sidebar while
+    # giving every page a stable URL and a single registration.
+    sections, page_objects = _build_navigation()
+    current_page = st.navigation(sections, position="hidden")
+
+    target = st.session_state.pop("nav_target", None)
+    if target:
+        target = resolve_page(target)
+        if target != current_page.title:
+            st.session_state.current_page = target
+            st.switch_page(page_objects[target])
+
+    active_page = current_page.title
+    st.session_state.current_page = active_page
+
     visited = st.session_state.get("visited_topics")
     if visited is None:
         visited = set(st.session_state.get("completed_topics", set()))
@@ -176,9 +209,8 @@ def main() -> None:
 
     render_sidebar(active_page)
 
-    render_fn, _group = PAGES[active_page]
     try:
-        render_fn()
+        current_page.run()
     except Exception as exc:  # pragma: no cover - defensive UI guard
         st.error(f"An error occurred while rendering the '{active_page}' page: {exc}")
         st.exception(exc)

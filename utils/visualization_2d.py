@@ -1,8 +1,8 @@
 """Reusable 2D interactive visualization builders (Plotly).
 
-Every function here returns a ``plotly.graph_objects.Figure`` built from the
-actual observations or actual model predictions.  Pages only add controls and
-call :func:`utils.ui.render_chart`.
+Every function returns a ``plotly.graph_objects.Figure`` built from the actual
+observations or model predictions. Pages add controls and call
+:func:`utils.ui.render_chart`.
 """
 
 from __future__ import annotations
@@ -55,7 +55,7 @@ def _hover_texts(
 
 
 def _short_name(name: str, max_len: int = 22) -> str:
-    return name if len(name) <= max_len else name[: max_len - 1] + "…"
+    return name if len(name) <= max_len else name[: max_len - 1] + "..."
 
 
 def density_contours_2d(fig: go.Figure, x: np.ndarray, y: np.ndarray, color: str = "#64748b",
@@ -181,7 +181,7 @@ def scatter_2d(
                     continue
                 fig.add_trace(go.Scatter(
                     x=[float(np.mean(x[m]))], y=[float(np.mean(y[m]))],
-                    mode="markers+text", name=f"{c} centroid", text=["✚"],
+                    mode="markers+text", name=f"{c} centroid", text=["+"],
                     textfont=dict(size=16, color=cmap[c]), textposition="middle center",
                     marker=dict(size=20, color="rgba(0,0,0,0)", line=dict(width=0)),
                     hovertemplate=f"Centroid of {c}<br>{_short_name(x_col)}: %{{x:.3f}}"
@@ -218,7 +218,7 @@ def scatter_2d(
         if show_centroids:
             fig.add_trace(go.Scatter(
                 x=[float(np.mean(x))], y=[float(np.mean(y))], mode="markers+text",
-                text=["✚"], textfont=dict(size=16, color="#111827"),
+                text=["+"], textfont=dict(size=16, color="#111827"),
                 marker=dict(size=20, color="rgba(0,0,0,0)"), name="Overall centroid",
                 hovertemplate=f"Overall centroid<extra></extra>",
             ))
@@ -469,7 +469,6 @@ def decision_slice_2d(
                 line=dict(color="rgba(255,255,255,0.9)", width=1.4),
             ))
 
-    # Training / test observations.
     def _add_points(Xp, yp, is_test):
         if Xp is None or yp is None:
             return

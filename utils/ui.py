@@ -37,7 +37,7 @@ PLOTLY_CONFIG = {
 
 
 def is_dark() -> bool:
-    return st.session_state.get("theme", "Light") == "Dark"
+    return st.session_state.get("theme", "Dark") == "Dark"
 
 
 def _css(theme: str) -> str:
@@ -79,7 +79,6 @@ def _css(theme: str) -> str:
 .stCaption, [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] * {{ color: var(--mlp-muted) !important; }}
 [data-testid="stWidgetLabel"] p, [data-testid="stWidgetLabel"] label {{ color: var(--mlp-text) !important; font-weight: 500; }}
 
-/* Metric cards */
 [data-testid="stMetric"] {{
   background: var(--mlp-panel); border: 1px solid var(--mlp-border);
   border-radius: 10px; padding: 12px 14px 10px 14px;
@@ -89,7 +88,6 @@ def _css(theme: str) -> str:
 [data-testid="stMetricValue"] {{ color: var(--mlp-text) !important; font-size: 1.55rem !important; font-weight: 650; }}
 [data-testid="stMetricDelta"] {{ font-size: 0.8rem !important; }}
 
-/* Buttons */
 .stButton > button, .stDownloadButton > button, [data-testid="stFormSubmitButton"] > button {{
   border-radius: 8px; border: 1px solid var(--mlp-border);
   background: var(--mlp-panel); color: var(--mlp-text); font-weight: 550;
@@ -108,7 +106,6 @@ button[kind="primary"]:hover, [data-testid="stBaseButton-primary"]:hover {{
 }}
 button[kind="primary"] p, button[kind="primary"] span, [data-testid="stBaseButton-primary"] p {{ color: #ffffff !important; }}
 
-/* Tabs */
 [data-baseweb="tab-list"] {{ gap: 4px; border-bottom: 1px solid var(--mlp-border); }}
 button[data-baseweb="tab"] {{ padding: 8px 14px; background: transparent; }}
 button[data-baseweb="tab"] p {{ color: var(--mlp-muted) !important; font-weight: 550; }}
@@ -116,14 +113,12 @@ button[data-baseweb="tab"][aria-selected="true"] p {{ color: var(--mlp-accent) !
 [data-baseweb="tab-highlight"] {{ background-color: var(--mlp-accent); }}
 [data-baseweb="tab-border"] {{ background-color: var(--mlp-border); }}
 
-/* Expanders */
 [data-testid="stExpander"] details {{
   background: var(--mlp-panel); border: 1px solid var(--mlp-border); border-radius: 10px;
 }}
 [data-testid="stExpander"] summary {{ font-weight: 550; }}
 [data-testid="stExpander"] summary p {{ color: var(--mlp-text) !important; }}
 
-/* Inputs */
 [data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] > div,
 [data-testid="stNumberInputContainer"], [data-testid="stTextInput"] input,
 [data-testid="stFileUploaderDropzone"] {{
@@ -141,7 +136,6 @@ button[data-baseweb="tab"][aria-selected="true"] p {{ color: var(--mlp-accent) !
 [data-testid="stSlider"] [role="slider"] {{ background: var(--mlp-accent) !important; }}
 [data-testid="stCheckbox"] p, [data-testid="stToggle"] p, [data-testid="stRadio"] p {{ color: var(--mlp-text) !important; }}
 
-/* Alerts */
 [data-testid="stAlert"] {{ border-radius: 10px; }}
 [data-testid="stAlert"] p {{ color: inherit !important; }}
 [data-testid="stAlertContentInfo"] p {{ color: #1e429f !important; }}
@@ -149,12 +143,10 @@ button[data-baseweb="tab"][aria-selected="true"] p {{ color: var(--mlp-accent) !
 [data-testid="stAlertContentSuccess"] p {{ color: #0a5c36 !important; }}
 [data-testid="stAlertContentError"] p {{ color: #a61b1b !important; }}
 
-/* Dataframes & code */
 [data-testid="stDataFrame"] {{ border: 1px solid var(--mlp-border); border-radius: 10px; }}
 .stCode, [data-testid="stCode"] pre, code {{ background: var(--mlp-panel2) !important; color: var(--mlp-text) !important; }}
 hr {{ border-color: var(--mlp-border) !important; }}
 
-/* Page chrome */
 .mlp-page-title {{ display:flex; align-items:center; gap:12px; margin: 0 0 2px 0; }}
 .mlp-page-title .icon {{ font-size: 1.9rem; line-height: 1; }}
 .mlp-page-title h1 {{
@@ -171,7 +163,6 @@ hr {{ border-color: var(--mlp-border) !important; }}
 }}
 .mlp-section-desc {{ color: var(--mlp-muted) !important; font-size: 0.9rem; margin: 0 0 10px 0; }}
 
-/* Sidebar navigation */
 .mlp-brand {{ display:flex; align-items:center; gap:10px; padding: 4px 2px 10px 2px; }}
 .mlp-brand .logo {{
   width: 38px; height: 38px; border-radius: 10px; background: var(--mlp-accent);
@@ -221,7 +212,7 @@ div[data-testid="stVerticalBlock"] {{ gap: 0.7rem; }}
 
 def apply_theme() -> None:
     """Inject the CSS for the currently selected theme."""
-    st.markdown(_css(st.session_state.get("theme", "Light")), unsafe_allow_html=True)
+    st.markdown(_css(st.session_state.get("theme", "Dark")), unsafe_allow_html=True)
 
 
 def plotly_template() -> str:
@@ -371,7 +362,6 @@ def config_controls(prefix: str = "cfg", compact: bool = True) -> dict:
 def _handle_upload(prefix: str) -> None:
     """Callback-free helper: process the CSV uploader and add as custom dataset."""
     uploaded = st.session_state.get(f"w_{prefix}_uploader")
-    # file_uploader returns UploadedFile object which is stored in session state
     if uploaded is None:
         return
     try:
@@ -478,7 +468,7 @@ def format_number(value: Any, digits: int = 3) -> str:
     try:
         v = float(value)
         if not np.isfinite(v):
-            return "—"
+            return "-"
         if abs(v) >= 1000:
             return f"{v:,.2f}"
         return f"{v:.{digits}f}"

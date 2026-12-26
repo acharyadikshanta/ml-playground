@@ -1,11 +1,11 @@
-"""PyTorch Multilayer Perceptron wrapped with a scikit-learn-like API.
+"""PyTorch MLP with a scikit-learn-like API.
 
-The wrapper exposes ``fit`` / ``predict`` / ``predict_proba`` so the MLP page can
-reuse the shared :class:`utils.studio.Predictor` / ``fit_model`` plumbing and the
-2D/3D Visualization Studio.  Training uses real mini-batch gradient descent on
-the cross-entropy loss in PyTorch, records the per-epoch loss/accuracy history
-(evaluated on a validation fold carved out of the training data) and keeps the
-trained weights so layer-by-layer forward passes and gradients can be inspected.
+Exposes ``fit`` / ``predict`` / ``predict_proba`` so the MLP page can use the
+same :class:`utils.studio.Predictor` / ``fit_model`` helpers and Visualization
+Studio as the other models. Training runs mini-batch gradient descent with
+PyTorch and records per-epoch loss/accuracy (on a validation fold carved out of
+the training data). The trained weights are kept so layer-by-layer forward
+passes and gradients can be inspected.
 """
 
 from __future__ import annotations

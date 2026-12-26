@@ -1,4 +1,4 @@
-"""Logistic Regression Playground — probabilities, decision boundaries and thresholds."""
+"""Logistic Regression Playground - probabilities, decision boundaries and thresholds."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from utils.visualization import sigmoid_curve
 def _sigmoid_view(bundle, key_prefix: str) -> None:
     col1, col2 = st.columns([1.15, 1])
     with col1:
-        st.markdown("**Sigmoid function** — turns any real score into a probability in (0, 1)")
+        st.markdown("**Sigmoid function** - turns any real score into a probability in (0, 1)")
         z = np.linspace(-8, 8, 300)
         fig = go.Figure()
         fig.add_trace(go.Scatter(x=z, y=1 / (1 + np.exp(-z)), mode="lines", name="σ(z)",
@@ -71,17 +71,25 @@ def _sigmoid_view(bundle, key_prefix: str) -> None:
     if hasattr(est, "coef_"):
         coef = np.asarray(est.coef_)
         intercept = np.asarray(getattr(est, "intercept_", [0.0])).ravel()
+        coef_rows = coef.reshape(1, -1) if coef.ndim == 1 else coef
         rows = []
-        for k, name in enumerate(bundle.class_names):
-            w = coef[k] if coef.ndim > 1 else coef
-            rows.append({"Class": str(name),
-                         "Intercept (b)": float(intercept[k]) if k < len(intercept) else float(intercept[0]),
+        if len(bundle.class_names) == 2 and coef_rows.shape[0] == 1:
+            pairs = [(str(bundle.class_names[1]), coef_rows[0], float(intercept[0]))]
+        else:
+            pairs = []
+            for k, name in enumerate(bundle.class_names):
+                if k >= coef_rows.shape[0]:
+                    break
+                b_k = float(intercept[k]) if k < len(intercept) else float(intercept[0])
+                pairs.append((str(name), coef_rows[k], b_k))
+        for class_name, w, b_k in pairs:
+            rows.append({"Class": class_name, "Intercept (b)": b_k,
                          **{f: float(v) for f, v in zip(bundle.feature_names, w)}})
         show_dataframe(pd.DataFrame(rows).round(4))
         st.caption("A coefficient is the change in **log-odds** of the class per one-unit increase in the "
                    "feature, holding the others fixed. Positive → pushes probability up; negative → down.")
         if bundle.is_binary or coef.ndim == 1:
-            w = coef.ravel()
+            w = coef_rows[0]
             c1, c2 = st.columns([1.1, 1])
             with c1:
                 render_chart(v2.coefficient_bar(w, bundle.feature_names, float(intercept.ravel()[0])),
@@ -151,7 +159,7 @@ def render() -> None:
             solver = p_selectbox("Solver", solver_opts, key="logreg_solver", default=solver_opts[0],
                                  help="Solver compatible with the chosen penalty is selected automatically.")
         with c3:
-            C = p_slider("C — inverse regularisation strength", 0.01, 10.0, key="logreg_C", default=1.0,
+            C = p_slider("C - inverse regularisation strength", 0.01, 10.0, key="logreg_C", default=1.0,
                          step=0.01, help="Small C = strong regularisation (simpler boundary); large C = weak.")
         with c4:
             max_iter = p_slider("Max iterations", 100, 2000, key="logreg_max_iter", default=500, step=50)
@@ -206,7 +214,7 @@ def render() -> None:
         apply_live_threshold(bundle, float(threshold))
     stale_notice(bundle, full_sig, "logreg")
     if bundle.estimator.n_iter_[0] >= int(max_iter):
-        callout("The optimiser hit `max_iter` before converging — increase Max iterations for a more "
+        callout("The optimiser hit `max_iter` before converging - increase Max iterations for a more "
                 "accurate fit.", "warning")
 
     section("Results", "Metrics on the held-out test split, then the interactive Visualization Studio.")
@@ -221,7 +229,7 @@ def render() -> None:
 **1. Linear score (log-odds).** For input $x \in \mathbb{R}^d$:
 $$z = w^\top x + b = w_1 x_1 + \dots + w_d x_d + b$$
 
-**2. Sigmoid — score to probability.**
+**2. Sigmoid - score to probability.**
 $$\sigma(z) = \frac{1}{1 + e^{-z}} \in (0,1), \qquad P(y = 1 \mid x) = \sigma(z)$$
 
 **3. Decision rule.** With threshold $t$ (default 0.5):
@@ -230,7 +238,7 @@ $$\hat{y} = \begin{cases} 1 & \text{if } \sigma(z) \ge t \\ 0 & \text{otherwise}
 **4. Cross-entropy loss (binary).** This is the function training minimises:
 $$J(w,b) = -\frac{1}{n}\sum_{i=1}^{n}\Big[ y_i \log \hat{p}_i + (1-y_i)\log(1-\hat{p}_i) \Big] + \frac{\lambda}{2}\|w\|_2^2$$
 where $\hat{p}_i = \sigma(w^\top x_i + b)$ and $\lambda = 1/C$ in scikit-learn ($L_2$ penalty).
-Because $\sigma$ is non-linear, the loss is convex but has **no closed-form solution** — it is solved iteratively (lbfgs, saga, liblinear …).
+Because $\sigma$ is non-linear, the loss is convex but has **no closed-form solution** - it is solved iteratively (lbfgs, saga, liblinear ...).
 
 **5. Multiclass.** The multinomial model computes one score per class and normalises with softmax
 $P(y=k\mid x) = e^{z_k} / \sum_j e^{z_j}$; the predicted class is the argmax. Binary thresholding does not apply.

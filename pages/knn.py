@@ -1,4 +1,4 @@
-"""K-Nearest Neighbors — distance, neighbours, voting and decision regions."""
+"""K-Nearest Neighbors - distance, neighbours, voting and decision regions."""
 
 from __future__ import annotations
 
@@ -71,7 +71,6 @@ def _inspector(bundle, key_prefix: str) -> None:
         ("Distance to K-th neighbour", f"{table['Distance'].iloc[-1]:.4f}"),
     ])
 
-    # 2D view of the neighbourhood
     k_colors = v2.PALETTE
     fig = go.Figure()
     for c in range(len(bundle.class_names)):
@@ -154,7 +153,7 @@ def _k_compare(bundle, key_prefix: str) -> None:
     if run or "knn_k_results" not in st.session_state:
         n = len(Xtr)
         ks = sorted({min(k, n - 1) for k in (1, 3, 5, 7, 9, 11, 15, 21, 25, 35) if k < n})
-        with st.spinner("Training KNN for each K …"):
+        with st.spinner("Training KNN for each K ..."):
             rows = []
             for k in ks:
                 m = KNeighborsClassifier(n_neighbors=int(k), metric=est.metric, weights=est.weights,
@@ -188,7 +187,7 @@ def _k_compare(bundle, key_prefix: str) -> None:
 
 def render() -> None:
     page_header(
-        "K-Nearest Neighbors",
+        "K-Nearest Neighbors (KNN)",
         "A lazy learner: to classify a new observation it finds the K closest training points and lets "
         "them vote. Explore how K, the distance metric and neighbour weighting reshape the decision "
         "boundary, and inspect the actual neighbours of any test observation.",
@@ -230,7 +229,7 @@ def render() -> None:
             n_jobs = -1
         with d3:
             st.caption(f"Training rows available: **{n_train}**. K cannot exceed the number of training rows. "
-                       "Features are scaled with the shared scaling setting — distance-based methods are "
+                       "Features are scaled with the shared scaling setting - distance-based methods are "
                        "very sensitive to feature scale.")
 
     hyper = f"k={k}|metric={metric}|weights={weights}|algo={algorithm}|p={p}"
@@ -269,20 +268,20 @@ def render() -> None:
 **Idea.** KNN has no equation to fit and no parameters to learn during training. It memorises the
 training set and, at prediction time, looks up the **K most similar training observations**.
 
-**1. Distance.** The similarity between a query $x$ and a training point $x^{(i)}$ is a distance —
+**1. Distance.** The similarity between a query $x$ and a training point $x^{(i)}$ is a distance -
 by default Euclidean:
 $$d(x, x^{(i)}) = \sqrt{\sum_{j=1}^{d}\left(x_j - x^{(i)}_j\right)^2}$$
 **Manhattan** distance sums absolute differences $\sum_j |x_j - x^{(i)}_j|$. **Minkowski** generalises both:
 $$d_p(x, x^{(i)}) = \left(\sum_{j=1}^{d}\left|x_j - x^{(i)}_j\right|^p\right)^{1/p}, \qquad p=1 \text{ Manhattan},\ p=2 \text{ Euclidean}.$$
 **Chebyshev** is the $p \to \infty$ limit: the largest absolute difference along any feature.
-Because every feature contributes to the sum, **features must be on comparable scales** — a feature
+Because every feature contributes to the sum, **features must be on comparable scales** - a feature
 measured in thousands dominates one measured in tenths. That is why scaling is applied first.
 
 **2. Neighbours.** Sort all training points by distance and keep the K closest.
 
 **3. Voting.** Each neighbour casts a vote for its class:
 - **uniform:** each of the K neighbours gets weight 1; the majority class wins.
-- **distance:** neighbour $i$ gets weight $w_i = 1 / d(x, x^{(i)})$ — closer neighbours decide.
+- **distance:** neighbour $i$ gets weight $w_i = 1 / d(x, x^{(i)})$ - closer neighbours decide.
 $$\hat{y} = \arg\max_{c}\ \sum_{i \in \mathcal{N}_K(x)} w_i \cdot \mathbb{1}\!\left[y^{(i)} = c\right]$$
 
 **Choosing K.**
@@ -294,12 +293,12 @@ shape of the data. With 2 features KNN regions are unions of Voronoi cells; you 
 razor edges in the 2D studio and the real prediction slices in 3D.
 
 **Search algorithms.** `kd_tree` and `ball_tree` speed up exact neighbour search in low-to-moderate
-dimensions; `brute` compares against every training point. They return the **same neighbours** — the
+dimensions; `brute` compares against every training point. They return the **same neighbours** - the
 choice only affects speed. `auto` lets scikit-learn decide. For high-dimensional data, tree methods
 degrade toward brute force.
 
 **Weights 'distance'.** When a query coincides with a training point ($d = 0$) that point receives
-essentially all the weight — the prediction is the label of that exact training point.
+essentially all the weight - the prediction is the label of that exact training point.
 """)
 
 
