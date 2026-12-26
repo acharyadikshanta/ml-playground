@@ -124,7 +124,6 @@ def render() -> None:
         "A linear classifier that turns a weighted sum of features into class probabilities with the "
         "sigmoid function. Tune regularisation and the decision threshold, then inspect the boundary, "
         "probability landscape and confusion matrix.",
-        icon="📊",
     )
 
     bundle_in = dataset_bar("logreg", task="Classification",
@@ -212,8 +211,8 @@ def render() -> None:
 
     section("Results", "Metrics on the held-out test split, then the interactive Visualization Studio.")
     render_results(bundle, "logreg", extra_tabs=[
-        ("📐 Sigmoid, probabilities & coefficients", lambda: _sigmoid_view(bundle, "logreg")),
-        ("🎚️ Threshold explorer", lambda: _threshold_view(bundle, "logreg")),
+        ("Sigmoid, probabilities & coefficients", lambda: _sigmoid_view(bundle, "logreg")),
+        ("Threshold explorer", lambda: _threshold_view(bundle, "logreg")),
     ] + standard_diagnostics(bundle, "logreg", include=("confusion", "learning")))
 
     explanation(r"""

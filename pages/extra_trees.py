@@ -151,7 +151,7 @@ def _compare_tab(bundle, key_prefix: str) -> None:
         render_chart(fig2, key=f"{key_prefix}_et_vs_rf_speed")
     show_dataframe(df.round(4))
 
-    # Side-by-side decision regions on the selected feature pair (others held at the training median of the bundle's raw data)
+    # decision regions on the selected feature pair; other features held at their training median
     preds = {"Random Forest": Predictor(res["rf"], split.get("scaler"), task="Classification",
                                         n_classes=len(bundle.class_names)),
              "Extra Trees": Predictor(res["et"], split.get("scaler"), task="Classification",
@@ -186,7 +186,6 @@ def render() -> None:
         "Extra Trees",
         "Extremely Randomised Trees: like a Random Forest, but each split threshold is drawn at random instead of "
         "searched. More randomness per tree, lower variance, faster training — compare it directly with Random Forest.",
-        icon="🎲",
     )
 
     bundle_in = dataset_bar("et", task="Classification",
@@ -278,8 +277,8 @@ def render() -> None:
     section("Results", "Metrics on the test split, then the 2D/3D Visualization Studio, the individual-tree "
                        "inspector and the Random Forest vs Extra Trees comparison.")
     render_results(bundle, "et", extra_tabs=[
-        ("⚖️ Random Forest vs Extra Trees", lambda: _compare_tab(bundle, "et")),
-        ("🌳 Individual trees & ensemble", lambda: _trees_tab(bundle, "et")),
+        ("Random Forest vs Extra Trees", lambda: _compare_tab(bundle, "et")),
+        ("Individual trees & ensemble", lambda: _trees_tab(bundle, "et")),
     ] + standard_diagnostics(bundle, "et", include=("importance", "confusion", "roc", "learning")))
 
     explanation(r"""

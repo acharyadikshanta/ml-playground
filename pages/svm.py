@@ -166,7 +166,7 @@ def _margin_view(bundle, key_prefix: str) -> None:
                                  hovertemplate=f"class {cnames[c]}<br>{fx}: %{{x:.3f}}<br>{fy}: %{{y:.3f}}<extra></extra>"))
     # Support vectors (which class? use the sign of dual coef / n_support)
     if len(support_raw):
-        # figure out label for each support vector using a nearest check: use svc support classes when available
+        # label each support vector by its nearest class when the SVC support classes are not available
         try:
             sv_labels = np.repeat(np.arange(len(cnames)), np.asarray(svc.n_support_, dtype=int))
         except Exception:
@@ -295,7 +295,6 @@ def render() -> None:
         "Find the boundary with the widest possible margin. Explore how the kernel, C, γ and the "
         "polynomial degree reshape the decision surface, where the support vectors sit, and what the "
         "margin looks like in 2D and 3D.",
-        icon="🛡️",
     )
 
     bundle_in = dataset_bar("svm", task="Classification",
@@ -370,8 +369,8 @@ def render() -> None:
 
     section("Results", "Metrics on the test split, then the 2D/3D Visualization Studio and SVM-specific views.")
     render_results(bundle, "svm", extra_tabs=[
-        ("🎯 Margins & support vectors", lambda: _margin_view(bundle, "svm")),
-        ("🧪 Kernel & C comparison", lambda: _kernel_compare(bundle, "svm")),
+        ("Margins & support vectors", lambda: _margin_view(bundle, "svm")),
+        ("Kernel & C comparison", lambda: _kernel_compare(bundle, "svm")),
     ] + standard_diagnostics(bundle, "svm", include=("confusion", "roc", "learning")))
 
     explanation(r"""

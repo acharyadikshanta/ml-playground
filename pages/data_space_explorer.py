@@ -43,10 +43,6 @@ from utils.ui import is_dark
 COLORSCALES = ["Viridis", "Plasma", "Turbo", "Cividis", "Inferno", "RdYlBu_r"]
 
 
-# ---------------------------------------------------------------------------
-# Cached dimensionality-reduction helpers
-# ---------------------------------------------------------------------------
-
 @st.cache_data(show_spinner=False)
 def _compute_projection(
     X: np.ndarray,
@@ -117,10 +113,6 @@ def _train_test_mask(n: int, test_size: float, random_state: int,
     return mask
 
 
-# ---------------------------------------------------------------------------
-# Small shared widget helpers
-# ---------------------------------------------------------------------------
-
 def _color_settings(prefix: str, is_clf: bool, num_features: list, target: str,
                     cols: Optional[list] = None) -> tuple[str, str, Optional[str]]:
     """Color-mode widgets. Returns (mode, color_type, color_col)."""
@@ -160,10 +152,6 @@ def _display_options(prefix: str, is_clf: bool, default_size: float = 8.0,
         pass
     return {"size": size, "opacity": opacity, "colorscale": colorscale}
 
-
-# ---------------------------------------------------------------------------
-# 2D tab
-# ---------------------------------------------------------------------------
 
 def _tab_2d(bundle: dict, df_full: pd.DataFrame, num_features: list) -> None:
     is_clf = bundle["task"] == "Classification"
@@ -274,10 +262,6 @@ def _tab_2d(bundle: dict, df_full: pd.DataFrame, num_features: list) -> None:
                     "and inspect all of its feature values here.")
 
 
-# ---------------------------------------------------------------------------
-# 3D tab
-# ---------------------------------------------------------------------------
-
 def _tab_3d(bundle: dict, df_full: pd.DataFrame, num_features: list) -> None:
     is_clf = bundle["task"] == "Classification"
     target = bundle["target"]
@@ -354,10 +338,6 @@ def _tab_3d(bundle: dict, df_full: pd.DataFrame, num_features: list) -> None:
         with st.expander(f"Selected observation — row #{int(highlight)}", expanded=True):
             show_dataframe(detail)
 
-
-# ---------------------------------------------------------------------------
-# Dimensionality reduction tab
-# ---------------------------------------------------------------------------
 
 def _tab_reduction(bundle: dict, num_features: list) -> None:
     target = bundle["target"]
@@ -450,14 +430,13 @@ def _tab_reduction(bundle: dict, num_features: list) -> None:
     axis_prefix = "PC" if method == "PCA" else ("TSNE" if method == "t-SNE" else "UMAP")
     labels_ = [f"{axis_prefix}{i + 1}" for i in range(coords.shape[1])]
 
-    # Frame for plotting (projection coordinates + original columns for hover/color)
+    # projection coordinates plus original columns for hover/color
     plot_df = pd.DataFrame(coords, columns=labels_)
     full_df = bundle["df"].iloc[idx].reset_index(drop=True)
     for c in bundle["features"]:
         plot_df[c] = full_df[c].to_numpy()
     plot_df[target] = full_df[target].to_numpy()
 
-    # Color controls
     c1, c2, c3 = st.columns(3)
     with c1:
         mode_options = ["Class labels", "Continuous feature", "Single color"] if is_clf else \
@@ -553,10 +532,6 @@ def _tab_reduction(bundle: dict, num_features: list) -> None:
                 render_chart(scree, key="dr_scree")
 
 
-# ---------------------------------------------------------------------------
-# Distributions tab
-# ---------------------------------------------------------------------------
-
 def _tab_distributions(bundle: dict, df_full: pd.DataFrame, num_features: list) -> None:
     target = bundle["target"]
     is_clf = bundle["task"] == "Classification"
@@ -598,7 +573,7 @@ def _tab_distributions(bundle: dict, df_full: pd.DataFrame, num_features: list) 
                                            height=340)
         render_chart(fig_bar, key="dist_bar")
     with right:
-        # Summary statistics by class / overall
+        # summary statistics by class / overall
         if is_clf:
             stats = df_full.groupby(df_full[target].astype(str))[feature].agg(
                 ["count", "mean", "std", "min", "median", "max"]).round(3)
@@ -627,10 +602,6 @@ def _tab_distributions(bundle: dict, df_full: pd.DataFrame, num_features: list) 
                                         height=520)
     render_chart(fig3, key="dist_3d_bars")
 
-
-# ---------------------------------------------------------------------------
-# Relationships tab
-# ---------------------------------------------------------------------------
 
 def _tab_relationships(bundle: dict, df_full: pd.DataFrame, num_features: list) -> None:
     target = bundle["target"]
@@ -670,7 +641,7 @@ def _tab_relationships(bundle: dict, df_full: pd.DataFrame, num_features: list) 
         color_type="class" if (color_by_class and is_clf) else "none",
         point_size=7, opacity=0.75, title=f"{x_col} vs {y_col} with trend line", height=480,
     )
-    # Actual OLS trend line on the displayed pairs.
+    # OLS trend line on the displayed pairs
     xv = df_full[x_col].to_numpy(dtype=float)
     yv = df_full[y_col].to_numpy(dtype=float)
     ok = np.isfinite(xv) & np.isfinite(yv)
@@ -689,10 +660,6 @@ def _tab_relationships(bundle: dict, df_full: pd.DataFrame, num_features: list) 
     fig_corr = v2.correlation_heatmap(df_full, corr_cols, title="Correlation heatmap", height=600)
     render_chart(fig_corr, key="rel_corr")
 
-
-# ---------------------------------------------------------------------------
-# 3D density tab
-# ---------------------------------------------------------------------------
 
 def _tab_density(bundle: dict, df_full: pd.DataFrame, num_features: list) -> None:
     target = bundle["target"]
@@ -776,17 +743,12 @@ def _tab_density(bundle: dict, df_full: pd.DataFrame, num_features: list) -> Non
         st.info("Not enough valid rows to build the binned surface.")
 
 
-# ---------------------------------------------------------------------------
-# Page render
-# ---------------------------------------------------------------------------
-
 def render() -> None:
     page_header(
         "Data Space Explorer",
         "Explore any dataset directly in 2D and 3D — no model training involved. Select two or three "
         "features, rotate and zoom real observations, reveal class structure with centroids and density "
         "contours, and project high-dimensional data with PCA, t-SNE or UMAP.",
-        icon="🌌",
     )
 
     from utils.ui import dataset_bar
@@ -805,7 +767,7 @@ def render() -> None:
                  "features in the Dataset Explorer.")
         return
 
-    # --- Explorer-level sampling & split controls ---
+    # explorer-level sampling and split controls
     n = len(df_full)
     with st.container(border=True):
         c1, c2, c3, c4 = st.columns([1.6, 1, 1, 1.4])
@@ -821,7 +783,7 @@ def render() -> None:
             st.caption(f"Active: **{bundle['name']}** · {n} rows × {len(num_features)} numeric features · "
                        f"target `{target}`")
 
-    # Persist the explorer split in the shared config so algorithm pages follow it.
+    # keep the shared split in sync with the algorithm pages
     st.session_state.data_config["test_size"] = float(p_state("dse_test_size", test_size))
     st.session_state.data_config["random_state"] = int(p_state("dse_rs", rs))
 

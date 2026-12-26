@@ -17,10 +17,6 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler, LabelEncoder
 
 
-# ---------------------------------------------------------------------------
-# Built-in dataset loaders
-# ---------------------------------------------------------------------------
-
 def load_regression_dataset(name: str) -> Tuple[np.ndarray, np.ndarray, list, str, str]:
     """Load a regression dataset by name.
 
@@ -133,10 +129,6 @@ CLASSIFICATION_DATASETS = [
 ]
 
 
-# ---------------------------------------------------------------------------
-# CSV upload
-# ---------------------------------------------------------------------------
-
 def load_uploaded_csv(file) -> Optional[pd.DataFrame]:
     """Load an uploaded CSV file into a DataFrame."""
     try:
@@ -145,10 +137,6 @@ def load_uploaded_csv(file) -> Optional[pd.DataFrame]:
     except Exception:
         return None
 
-
-# ---------------------------------------------------------------------------
-# Train/test split helpers
-# ---------------------------------------------------------------------------
 
 def split_data(
     X: np.ndarray,

@@ -244,7 +244,6 @@ def render() -> None:
         "An ensemble of decision trees, each trained on a random bootstrap sample and allowed to consider only a "
         "random subset of features at every split. The forest votes. Explore how many trees and how much "
         "randomness produce the best accuracy and confidence.",
-        icon="🌲",
     )
 
     bundle_in = dataset_bar("rf", task="Classification",
@@ -342,9 +341,9 @@ def render() -> None:
     section("Results", "Metrics on the test split, then the 2D/3D Visualization Studio, the individual-tree "
                        "inspector and the n_estimators experiment.")
     render_results(bundle, "rf", extra_tabs=[
-        ("🌳 Individual trees & ensemble", lambda: _tree_tab(bundle, "rf")),
-        ("📊 n_estimators & OOB experiment", lambda: _estimators_tab(bundle, "rf")),
-        ("🎯 Impurity vs permutation importance", lambda: _importance_tab(bundle, "rf")),
+        ("Individual trees & ensemble", lambda: _tree_tab(bundle, "rf")),
+        ("n_estimators & OOB experiment", lambda: _estimators_tab(bundle, "rf")),
+        ("Impurity vs permutation importance", lambda: _importance_tab(bundle, "rf")),
     ] + standard_diagnostics(bundle, "rf", include=("importance", "confusion", "roc", "learning")))
 
     explanation(r"""

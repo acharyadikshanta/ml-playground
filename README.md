@@ -1,4 +1,4 @@
-# 🧠 Machine Learning Playground
+# Machine Learning Playground
 
 A complete, interactive ML laboratory built with **Streamlit** for learning machine
 learning through real visualizations and working models — no fake or static diagrams.

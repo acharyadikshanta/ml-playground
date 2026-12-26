@@ -126,7 +126,6 @@ def render() -> None:
         "Fit a straight line (or hyperplane) that minimises the squared error between predictions and "
         "the actual target. Start with a manual line, compare it with the least-squares solution and "
         "scikit-learn, then explore the full model in 2D and 3D.",
-        icon="📈",
     )
 
     bundle_in = dataset_bar("lr", task="Regression",
@@ -205,10 +204,10 @@ def render() -> None:
 
     section("Results", "Metrics on the test split, followed by the 2D/3D Visualization Studio.")
     render_results(bundle, "lr", metrics_cards=False, extra_tabs=[
-        ("📏 Manual line vs least squares", lambda: _manual_view(split, man, "lr")),
-        ("🧮 Cost vs weight", lambda: _cost_view(split, man)),
-        ("⚖️ Manual vs scikit-learn", lambda: _compare_view(split, man, bundle)),
-        ("📉 Residuals & learning curve", lambda: _all_residuals(bundle, "lr")),
+        ("Manual line vs least squares", lambda: _manual_view(split, man, "lr")),
+        ("Cost vs weight", lambda: _cost_view(split, man)),
+        ("Manual vs scikit-learn", lambda: _compare_view(split, man, bundle)),
+        ("Residuals & learning curve", lambda: _all_residuals(bundle, "lr")),
     ])
 
     explanation(r"""
@@ -242,10 +241,6 @@ variance (no funnel shape), and roughly symmetric residuals. Correlated features
 variance (multicollinearity) even though predictions may stay accurate.
 """)
 
-
-# ---------------------------------------------------------------------------
-# Extra views
-# ---------------------------------------------------------------------------
 
 def _compare_view(split: dict, man: dict, bundle) -> None:
     """Side-by-side: manual line, OLS on the same feature, sklearn 1-feature, sklearn all-features."""
@@ -290,7 +285,6 @@ def _compare_view(split: dict, man: dict, bundle) -> None:
         st.metric("scikit-learn (1 feature) test R²", f"{regression_metrics(yte, sk_single.predict(x_te))['r2']:.4f}")
     with c3:
         st.metric("Full model test R²", f"{bundle.metrics['r2']:.4f}")
-    # Grouped bar of test metrics
     fig = go.Figure()
     metric_names = ["MAE", "MSE", "RMSE"]
     for i, r in enumerate(rows):

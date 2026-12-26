@@ -31,19 +31,7 @@ GROUP_PAGES = {
     "Model Analysis": ["Model Comparison", "Data Preprocessing", "Model Evaluation"],
 }
 
-GROUP_ICONS = {
-    "Home": "🏠", "Supervised Learning": "📈", "Tree-Based Learning": "🌳",
-    "Deep Learning": "🧠", "Optimization": "⚡", "Model Analysis": "🔬",
-}
-
-PAGE_ICONS = {
-    "Dashboard": "🧭", "Dataset Explorer": "📁", "Data Space Explorer": "🌌",
-    "Linear Regression": "📈", "Logistic Regression": "📊", "K-Nearest Neighbors": "🔍",
-    "Naive Bayes": "🧮", "Support Vector Machine": "🛡️", "Decision Tree": "🌲",
-    "Random Forest": "🌳", "Extra Trees": "🎲", "XGBoost": "🚀",
-    "Multilayer Perceptron": "🧠", "Gradient Descent": "⚡",
-    "Model Comparison": "⚖️", "Data Preprocessing": "🧹", "Model Evaluation": "📏",
-}
+ALL_PAGES = [page for pages in GROUP_PAGES.values() for page in pages]
 
 
 def render() -> None:
@@ -52,7 +40,6 @@ def render() -> None:
         "An interactive laboratory for understanding machine learning by doing. Load one dataset, "
         "explore it in 2D and 3D, then train real models and watch how every hyperparameter changes "
         "the fit.",
-        icon="🧠",
     )
 
     bundle = get_data_bundle()
@@ -66,7 +53,7 @@ def render() -> None:
             ("Rows × features", "—"),
             ("Task", "—"),
             ("Models trained", str(n_models)),
-            ("Pages visited", f"{len(visited & set(PAGE_ICONS))}/{total_pages}"),
+            ("Pages visited", f"{len(visited & set(ALL_PAGES))}/{total_pages}"),
         ])
     else:
         task_detail = (f"{bundle['n_classes']} classes" if bundle["task"] == "Classification"
@@ -79,31 +66,25 @@ def render() -> None:
             ("Models trained", str(n_models)),
         ])
 
-    # ------------------------------------------------------------------
-    # Quick actions
-    # ------------------------------------------------------------------
     section("Quick actions", "Jump straight into the three most-used workflows.")
     c1, c2, c3, c4 = st.columns(4)
     with c1:
-        st.button("📁  Choose a dataset", key="dash_go_de", width="stretch", type="primary",
+        st.button("Choose a dataset", key="dash_go_de", width="stretch", type="primary",
                   on_click=_go, args=("Dataset Explorer",),
                   help="Load a built-in dataset or upload your own CSV.")
     with c2:
-        st.button("🌌  Explore data space", key="dash_go_dse", width="stretch",
+        st.button("Explore data space", key="dash_go_dse", width="stretch",
                   on_click=_go, args=("Data Space Explorer",),
                   help="Interactive 2D/3D scatter views, PCA and t-SNE.")
     with c3:
-        st.button("⚖️  Compare models", key="dash_go_comp", width="stretch",
+        st.button("Compare models", key="dash_go_comp", width="stretch",
                   on_click=_go, args=("Model Comparison",),
                   help="Train several algorithms on the same split and compare them.")
     with c4:
-        st.button("📏  Evaluate a model", key="dash_go_eval", width="stretch",
+        st.button("Evaluate a model", key="dash_go_eval", width="stretch",
                   on_click=_go, args=("Model Evaluation",),
                   help="Metrics, confusion matrix, ROC, residuals and more.")
 
-    # ------------------------------------------------------------------
-    # Categories
-    # ------------------------------------------------------------------
     section("Explore the laboratory", "Every page shares the same active dataset. Pick a topic to begin.")
     group_names = list(GROUP_PAGES.keys())
     for row_start in range(0, len(group_names), 3):
@@ -112,32 +93,29 @@ def render() -> None:
             with col:
                 with st.container(border=True):
                     st.markdown(
-                        f"#### {GROUP_ICONS[gname]} {gname}\n"
+                        f"#### {gname}\n"
                         f"<span style='font-size:0.88rem'>{CATEGORY_INFO[gname]}</span>",
                         unsafe_allow_html=True,
                     )
                     for page in GROUP_PAGES[gname]:
                         is_active = st.session_state.get("current_page") == page
                         st.button(
-                            f"{PAGE_ICONS[page]}  {page}",
+                            page,
                             key=f"dash_go_{page}",
                             width="stretch",
                             type="primary" if is_active else "secondary",
                             on_click=_go, args=(page,),
                         )
 
-    # ------------------------------------------------------------------
-    # Learning progress
-    # ------------------------------------------------------------------
     section("Learning progress", "Pages you have opened in this session.")
-    visited_count = sum(1 for p in PAGE_ICONS if p in visited)
+    visited_count = sum(1 for p in ALL_PAGES if p in visited)
     st.progress(visited_count / total_pages, text=f"{visited_count} of {total_pages} pages visited")
     cols = st.columns(3)
     ordered_pages = [p for pages in GROUP_PAGES.values() for p in pages if p != "Dashboard"]
     for i, page in enumerate(ordered_pages):
-        mark = "✅" if page in visited else "⬜"
+        mark = "[x]" if page in visited else "[ ]"
         cols[i % 3].markdown(
-            f"{mark} &nbsp; {PAGE_ICONS[page]} &nbsp; **{page}**"
+            f"{mark} &nbsp; **{page}**"
             + (" &nbsp;·&nbsp; current" if st.session_state.get("current_page") == page else "")
         )
 

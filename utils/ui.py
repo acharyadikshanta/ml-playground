@@ -27,10 +27,6 @@ from utils.state_manager import (
     p_state,
 )
 
-# ---------------------------------------------------------------------------
-# Theme
-# ---------------------------------------------------------------------------
-
 PLOTLY_CONFIG = {
     "displaylogo": False,
     "scrollZoom": True,
@@ -280,10 +276,6 @@ def render_chart(fig: go.Figure, key: Optional[str] = None, config: Optional[dic
     st.plotly_chart(fig, **kwargs)
 
 
-# ---------------------------------------------------------------------------
-# Page chrome
-# ---------------------------------------------------------------------------
-
 def page_header(title: str, subtitle: str = "", icon: str = "") -> None:
     icon_html = f'<span class="icon">{icon}</span>' if icon else ""
     st.markdown(
@@ -333,14 +325,8 @@ def explanation(markdown_text: str, title: str = "Mathematical reference", expan
         st.markdown(markdown_text)
 
 
-# ---------------------------------------------------------------------------
-# Shared dataset bar
-# ---------------------------------------------------------------------------
-
 def _sync_config(key: str, field: str) -> None:
     get_data_config()[field] = st.session_state.get(f"p_cfg_{key}")
-    # Mirror back to any page-level readers via persisted value (already stored
-    # under p_cfg_<key> by the widget wrapper).
 
 
 def config_controls(prefix: str = "cfg", compact: bool = True) -> dict:
@@ -374,7 +360,7 @@ def config_controls(prefix: str = "cfg", compact: bool = True) -> dict:
             default=bool(cfg.get("stratify", True)),
             on_change=lambda: _sync_config("stratify", "stratify"),
         )
-    # Keep the shared dict authoritative even if no callback fired this run.
+    # Keep the shared dict in sync even if no callback fired this run.
     cfg["test_size"] = float(p_state("cfg_test_size", test_size))
     cfg["random_state"] = int(p_state("cfg_random_state", random_state))
     cfg["scaling"] = p_state("cfg_scaling", scaling)
@@ -412,8 +398,6 @@ def _handle_upload(prefix: str) -> None:
             st.error("Select at least one feature column.")
             return
         add_custom_dataset(df_up, name, target, features, task)
-        # The persisted store is authoritative; the widget wrapper re-syncs
-        # the widget key before instantiation on the next run.
         p_set(f"{prefix}_dataset", f"Custom · {name}")
         st.rerun()
 
@@ -446,9 +430,7 @@ def dataset_bar(
             qkey = f"{prefix}_dataset"
             labels = st.session_state.get("task_dataset_labels") or {}
             if current in options:
-                # The shared dataset is authoritative: keep this page's
-                # selector in sync with it (even if it was last used on
-                # another page with a different dataset).
+                # The shared dataset overrides the page's last selection.
                 default_label = current
             else:
                 default_label = labels.get(task) if task else None
@@ -456,11 +438,9 @@ def dataset_bar(
                     default_label = p_state(qkey, options[0])
                 if default_label not in options:
                     default_label = options[0]
-                get_data_config()  # no-op to keep dict alive (ensured by init_state above)
                 activate_dataset_label(default_label)
                 current = default_label
-            # ``_prepare_widget`` syncs the widget key from the persisted store,
-            # so update the store before the widget is created.
+            # _prepare_widget reads from the persisted store, so update it first.
             p_set(qkey, default_label)
             label = p_selectbox(
                 "Active dataset", options, key=qkey, default=default_label,
@@ -482,15 +462,10 @@ def dataset_bar(
     if show_config and task is not None:
         config_controls(prefix)
     elif show_config:
-        # For task-agnostic pages (Data Space Explorer etc.) stratify is still relevant.
         config_controls(prefix)
     bundle = get_data_bundle()
     return bundle
 
-
-# ---------------------------------------------------------------------------
-# Misc helpers
-# ---------------------------------------------------------------------------
 
 def show_dataframe(df: pd.DataFrame, height: Optional[int] = None, hide_index: bool = True) -> None:
     kwargs: dict[str, Any] = {"width": "stretch", "hide_index": hide_index}
@@ -512,5 +487,5 @@ def format_number(value: Any, digits: int = 3) -> str:
 
 
 def label_badge(text: str, kind: str = "info") -> str:
-    icons = {"info": "ℹ️", "success": "✅", "warning": "⚠️", "error": "⛔"}
-    return f"{icons.get(kind, '')} {text}"
+    prefix = {"info": "Info", "success": "Success", "warning": "Warning", "error": "Error"}
+    return f"{prefix.get(kind, 'Info')}: {text}"

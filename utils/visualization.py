@@ -41,10 +41,6 @@ def _base_layout(title: str, height: int = 500, width: Optional[int] = None) -> 
     )
 
 
-# ---------------------------------------------------------------------------
-# Scatter / regression visualizations
-# ---------------------------------------------------------------------------
-
 def scatter_regression_1d(
     x: np.ndarray,
     y: np.ndarray,
@@ -133,10 +129,6 @@ def residual_plot(
     return fig
 
 
-# ---------------------------------------------------------------------------
-# 3D regression plane
-# ---------------------------------------------------------------------------
-
 def regression_plane_3d(
     X: np.ndarray,
     y: np.ndarray,
@@ -175,10 +167,6 @@ def regression_plane_3d(
                       ))
     return fig
 
-
-# ---------------------------------------------------------------------------
-# Decision boundary visualizations (2D)
-# ---------------------------------------------------------------------------
 
 def decision_boundary_2d(
     model,
@@ -221,7 +209,6 @@ def decision_boundary_2d(
             name="Decision regions",
         ))
 
-    # Overlay data points.
     for cls in np.unique(y):
         mask = y == cls
         fig.add_trace(go.Scatter(
@@ -235,10 +222,6 @@ def decision_boundary_2d(
     fig.update_yaxes(title_text=feature_names[1])
     return fig
 
-
-# ---------------------------------------------------------------------------
-# Sigmoid curve
-# ---------------------------------------------------------------------------
 
 def sigmoid_curve(
     title: str = "Sigmoid Function",
@@ -266,10 +249,6 @@ def sigmoid_curve(
     fig.update_yaxes(range=[-0.05, 1.05])
     return fig
 
-
-# ---------------------------------------------------------------------------
-# Cost function surface (gradient descent)
-# ---------------------------------------------------------------------------
 
 def cost_surface_3d(
     w_vals: np.ndarray,
@@ -327,10 +306,6 @@ def cost_curve(
     return fig
 
 
-# ---------------------------------------------------------------------------
-# Confusion matrix
-# ---------------------------------------------------------------------------
-
 def confusion_matrix_plot(
     cm: np.ndarray,
     class_names: Optional[Sequence[str]] = None,
@@ -350,10 +325,6 @@ def confusion_matrix_plot(
     fig.update_yaxes(title_text="True label")
     return fig
 
-
-# ---------------------------------------------------------------------------
-# ROC curve
-# ---------------------------------------------------------------------------
 
 def roc_curve_plot(
     fpr: np.ndarray,
@@ -377,10 +348,6 @@ def roc_curve_plot(
     return fig
 
 
-# ---------------------------------------------------------------------------
-# Precision-recall curve
-# ---------------------------------------------------------------------------
-
 def precision_recall_curve_plot(
     precision: np.ndarray,
     recall: np.ndarray,
@@ -398,10 +365,6 @@ def precision_recall_curve_plot(
     fig.update_yaxes(title_text="Precision")
     return fig
 
-
-# ---------------------------------------------------------------------------
-# Feature importance
-# ---------------------------------------------------------------------------
 
 def feature_importance_plot(
     importances: np.ndarray,
@@ -421,10 +384,6 @@ def feature_importance_plot(
     fig.update_yaxes(title_text="Feature", autorange="reversed")
     return fig
 
-
-# ---------------------------------------------------------------------------
-# Training history (loss / accuracy)
-# ---------------------------------------------------------------------------
 
 def training_history_plot(
     train_loss: Sequence[float],
@@ -467,10 +426,6 @@ def training_history_plot(
     return fig
 
 
-# ---------------------------------------------------------------------------
-# Distribution / histogram
-# ---------------------------------------------------------------------------
-
 def histogram(
     values: np.ndarray,
     title: str = "Distribution",
@@ -486,10 +441,6 @@ def histogram(
     fig.update_yaxes(title_text="Count")
     return fig
 
-
-# ---------------------------------------------------------------------------
-# Box plot
-# ---------------------------------------------------------------------------
 
 def box_plot(
     df,
