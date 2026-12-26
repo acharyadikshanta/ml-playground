@@ -62,10 +62,6 @@ def predict(w: float, b: float, X: np.ndarray) -> np.ndarray:
     return w * X + b
 
 
-# ---------------------------------------------------------------------------
-# Batch Gradient Descent
-# ---------------------------------------------------------------------------
-
 def batch_gradient_descent(
     X: np.ndarray,
     y: np.ndarray,
@@ -110,10 +106,6 @@ def batch_gradient_descent(
         n_iterations=steps_done, n_updates=steps_done, converged=converged,
     )
 
-
-# ---------------------------------------------------------------------------
-# Stochastic Gradient Descent
-# ---------------------------------------------------------------------------
 
 def stochastic_gradient_descent(
     X: np.ndarray,
@@ -170,10 +162,6 @@ def stochastic_gradient_descent(
     )
 
 
-# ---------------------------------------------------------------------------
-# Mini-Batch Gradient Descent
-# ---------------------------------------------------------------------------
-
 def mini_batch_gradient_descent(
     X: np.ndarray,
     y: np.ndarray,
@@ -229,10 +217,6 @@ def mini_batch_gradient_descent(
         n_iterations=n_updates, n_updates=n_updates, converged=False,
     )
 
-
-# ---------------------------------------------------------------------------
-# Learning-rate experiment helper
-# ---------------------------------------------------------------------------
 
 def run_learning_rate_experiments(
     X: np.ndarray,

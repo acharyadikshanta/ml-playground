@@ -66,12 +66,12 @@ def _inspector(bundle, key_prefix: str) -> None:
         ("Query observation", f"test row #{int(q)}"),
         ("True class", str(bundle.class_names[actual])),
         ("Predicted class", str(bundle.class_names[pred]),
-         None, "✓ correct" if pred == actual else "✗ wrong"),
+         None, "correct" if pred == actual else "wrong"),
         ("K", str(est.n_neighbors)),
         ("Distance to K-th neighbour", f"{table['Distance'].iloc[-1]:.4f}"),
     ])
 
-    # --- 2D view of the neighbourhood ---
+    # 2D view of the neighbourhood
     k_colors = v2.PALETTE
     fig = go.Figure()
     for c in range(len(bundle.class_names)):
@@ -192,7 +192,6 @@ def render() -> None:
         "A lazy learner: to classify a new observation it finds the K closest training points and lets "
         "them vote. Explore how K, the distance metric and neighbour weighting reshape the decision "
         "boundary, and inspect the actual neighbours of any test observation.",
-        icon="🔍",
     )
 
     bundle_in = dataset_bar("knn", task="Classification",
@@ -260,8 +259,8 @@ def render() -> None:
 
     section("Results", "Metrics on the held-out test split, followed by the 2D/3D Visualization Studio.")
     render_results(bundle, "knn", extra_tabs=[
-        ("🔎 Nearest-neighbour inspector", lambda: _inspector(bundle, "knn")),
-        ("📊 Compare K values", lambda: _k_compare(bundle, "knn")),
+        ("Nearest-neighbour inspector", lambda: _inspector(bundle, "knn")),
+        ("Compare K values", lambda: _k_compare(bundle, "knn")),
     ] + standard_diagnostics(bundle, "knn", include=("confusion", "roc", "learning")))
 
     explanation(r"""

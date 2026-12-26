@@ -54,7 +54,6 @@ class TorchMLPClassifier(ClassifierMixin, BaseEstimator):
         self.random_state = random_state
         self.validation_fraction = validation_fraction
 
-    # -- sklearn compatibility ------------------------------------------------
     def get_params(self, deep: bool = True) -> dict:
         return {
             "hidden": self.hidden, "activations": self.activations,
@@ -69,7 +68,6 @@ class TorchMLPClassifier(ClassifierMixin, BaseEstimator):
             setattr(self, k, v)
         return self
 
-    # -- network -------------------------------------------------------------
     def _build(self, input_dim: int, n_classes: int) -> None:
         blocks = []
         prev = input_dim
@@ -131,7 +129,6 @@ class TorchMLPClassifier(ClassifierMixin, BaseEstimator):
         self.hidden_.zero_grad(set_to_none=set_to_none)
         self.out_.zero_grad(set_to_none=set_to_none)
 
-    # -- training -------------------------------------------------------------
     def _train_loop(self, X_t: torch.Tensor, y_t: torch.Tensor, X_val: Optional[torch.Tensor],
                     y_val: Optional[torch.Tensor], record: bool) -> dict:
         hist = {"train_loss": [], "train_acc": [], "val_loss": [], "val_acc": []}
@@ -207,7 +204,6 @@ class TorchMLPClassifier(ClassifierMixin, BaseEstimator):
         self.eval()
         return self
 
-    # -- inference ------------------------------------------------------------
     def _logits(self, X) -> torch.Tensor:
         arr = np.asarray(X, dtype=np.float32)
         with torch.no_grad():
@@ -228,7 +224,6 @@ class TorchMLPClassifier(ClassifierMixin, BaseEstimator):
             return logits[:, 1] - logits[:, 0]
         return logits
 
-    # -- introspection ----------------------------------------------------------
     def architecture(self) -> list[dict]:
         """Layer-by-layer description with parameter counts."""
         out = []

@@ -45,10 +45,6 @@ from utils.visualization import (
 COLORSCALES = ["Viridis", "Plasma", "Turbo", "Cividis", "Inferno", "RdYlBu_r"]
 
 
-# ---------------------------------------------------------------------------
-# Predictor
-# ---------------------------------------------------------------------------
-
 def _positive_proba(est, X: np.ndarray) -> np.ndarray:
     """Best-effort probability (n, k) from any fitted classifier."""
     if hasattr(est, "predict_proba"):
@@ -82,7 +78,6 @@ class Predictor:
         self.threshold = threshold
         self.n_classes = int(n_classes)
 
-    # -- plumbing ---------------------------------------------------------
     def _transform(self, X) -> np.ndarray:
         X = np.asarray(X, dtype=float)
         if self.scaler is not None:
@@ -93,7 +88,6 @@ class Predictor:
     def classes_(self):
         return getattr(self.estimator, "classes_", np.arange(self.n_classes))
 
-    # -- public API -------------------------------------------------------
     def predict(self, X) -> np.ndarray:
         Xt = self._transform(X)
         if (
@@ -121,10 +115,6 @@ class Predictor:
         raise ValueError("Estimator has no decision_function or predict_proba")
 
 
-# ---------------------------------------------------------------------------
-# Bundle
-# ---------------------------------------------------------------------------
-
 @dataclass
 class ModelBundle:
     prefix: str
@@ -149,7 +139,6 @@ class ModelBundle:
     predict_time: float = 0.0
     extras: dict = field(default_factory=dict)
 
-    # Convenience ---------------------------------------------------------
     @property
     def n_features(self) -> int:
         return int(self.X_train.shape[1])
@@ -289,9 +278,7 @@ def fit_model(
         y_pred_train = predictor.predict(X_train_raw)
         y_pred_test = predictor.predict(X_test_raw)
     except Exception:
-        # Models that require scaled input in custom code paths (e.g. manual
-        # implementations expecting scaled features) can be wrapped by the
-        # caller; fall back to scaled features here.
+        # Manual implementations expect scaled features, so fall back to the scaled split.
         y_pred_train = predictor.predict(X_train)
         y_pred_test = predictor.predict(X_test)
     predict_time = time.perf_counter() - t1
@@ -342,10 +329,6 @@ def auto_train(prefix: str, split: dict, train_fn: Callable[[], ModelBundle]) ->
     return bundle
 
 
-# ---------------------------------------------------------------------------
-# Hyper-parameter panel helper
-# ---------------------------------------------------------------------------
-
 def training_panel(
     train_key: str,
     train_label: str = "Train model",
@@ -356,7 +339,7 @@ def training_panel(
     cols = st.columns(1 + (len(extra_buttons) if extra_buttons else 0))
     clicked: list[str] = []
     with cols[0]:
-        if st.button(f"🚀  {train_label}", key=train_key, type="primary", width="stretch"):
+        if st.button(train_label, key=train_key, type="primary", width="stretch"):
             clicked.append(train_key)
     for i, spec in enumerate(extra_buttons or [], start=1):
         with cols[i]:
@@ -372,10 +355,6 @@ def stale_notice(bundle: ModelBundle, current_signature: str, prefix: str = "") 
         st.warning("The settings changed since this model was trained. Click **Retrain** to refresh "
                    "the model and every metric/plot below for the new configuration.")
 
-
-# ---------------------------------------------------------------------------
-# Metric cards
-# ---------------------------------------------------------------------------
 
 def classification_metric_cards(bundle: ModelBundle) -> None:
     m = bundle.metrics
@@ -399,10 +378,6 @@ def regression_metric_cards(bundle: ModelBundle) -> None:
         ("R²", f"{m['r2']:.4f}", "Coefficient of determination"),
     ])
 
-
-# ---------------------------------------------------------------------------
-# Small chart helpers used by diagnostics / extras
-# ---------------------------------------------------------------------------
 
 def _bar_fig(x, y, title, x_title="", y_title="", colors=None, text=None, height=340) -> go.Figure:
     fig = go.Figure(go.Bar(x=x, y=y, marker_color=colors or v2.PALETTE[0], text=text,
@@ -467,8 +442,7 @@ def learning_curve_figure(bundle: ModelBundle, prefix: str, cv: int = 5, height:
     scoring = "accuracy" if bundle.task == "Classification" else "r2"
     try:
         est = bundle.estimator
-        # Refit single-threaded clones inside the cross-validation loop: joblib worker
-        # processes started from Streamlit's script thread add large overhead on Windows.
+        # Single-threaded clones avoid joblib worker overhead inside Streamlit on Windows.
         try:
             if "n_jobs" in est.get_params():
                 est = clone(est).set_params(n_jobs=1)
@@ -606,10 +580,6 @@ def diagnostic_roc_pr(bundle: ModelBundle, prefix: str) -> None:
                    "negative. AUC is reported weighted by class support in the metric cards.")
 
 
-# ---------------------------------------------------------------------------
-# Studio: 2D tab
-# ---------------------------------------------------------------------------
-
 def _ref_note(bundle: ModelBundle, used: Sequence[int], ref: Optional[np.ndarray]) -> None:
     d = bundle.n_features
     if d > len(used) and ref is not None:
@@ -617,13 +587,13 @@ def _ref_note(bundle: ModelBundle, used: Sequence[int], ref: Optional[np.ndarray
         held = ", ".join(f"{bundle.feature_names[j]} = {ref[j]:.3f}" for j in others[:6])
         more = " …" if len(others) > 6 else ""
         st.caption(
-            f"ℹ️ The model was trained on all **{d} features**. This slice varies the selected "
+            f"The model was trained on all **{d} features**. This slice varies the selected "
             f"{len(used)} feature(s); the remaining {len(others)} are held at their training median "
             f"({held}{more}). The model itself is unchanged — it does not imply the model was "
             "trained on only the plotted features."
         )
     elif d > len(used):
-        st.caption("ℹ️ The remaining features are held constant at their training median in this slice.")
+        st.caption("The remaining features are held constant at their training median in this slice.")
 
 
 def _label_df(bundle: ModelBundle, X: np.ndarray, y: np.ndarray) -> pd.DataFrame:
@@ -753,7 +723,6 @@ def studio_2d(bundle: ModelBundle, key_prefix: str) -> None:
         render_chart(fig, key=f"{key_prefix}_2d_data_{x_idx}_{y_idx}")
         return
 
-    # ---------------- Regression 2D views ----------------
     if view == "Actual vs predicted":
         c1, c2 = st.columns(2)
         with c1:
@@ -787,7 +756,6 @@ def studio_2d(bundle: ModelBundle, key_prefix: str) -> None:
                    "outliers, a missing feature or a non-linear relationship.")
         return
 
-    # Feature vs target (model response along one feature) and data-only
     if view == "Feature vs target (model response)":
         x_idx = fn.index(p_selectbox("Feature", fn, key=f"{key_prefix}_fx", default=fn[0]))
         X_all = np.vstack([X_train, X_test]) if show_train else X_test
@@ -812,7 +780,6 @@ def studio_2d(bundle: ModelBundle, key_prefix: str) -> None:
         render_chart(fig, key=f"{key_prefix}_resp_{x_idx}")
         return
 
-    # Data only (regression)
     x_idx = fn.index(p_selectbox("X-axis feature", fn, key=f"{key_prefix}_x", default=fn[0]))
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=X_test[:, x_idx], y=y_test, mode="markers", name="Test",
@@ -824,10 +791,6 @@ def studio_2d(bundle: ModelBundle, key_prefix: str) -> None:
                       yaxis_title=bundle.extras.get("target", "target"), height=500)
     render_chart(fig, key=f"{key_prefix}_2d_data_{x_idx}")
 
-
-# ---------------------------------------------------------------------------
-# Studio: 3D tab
-# ---------------------------------------------------------------------------
 
 def _triple_controls(key_prefix: str, fn: Sequence[str]) -> tuple[int, int, int]:
     n = len(fn)
@@ -944,7 +907,6 @@ def studio_3d(bundle: ModelBundle, key_prefix: str) -> None:
         render_chart(fig, key=f"{key_prefix}_3d_{mode}_{x_idx}_{y_idx}_{z_idx}_{cam_n}")
         return
 
-    # ---------------- Regression 3D ----------------
     if view == "Data only":
         x_idx, y_idx, z_idx = _triple_controls(key_prefix, fn)
         df = _label_df(bundle, bundle.X_test, bundle.y_test)
@@ -978,10 +940,6 @@ def studio_3d(bundle: ModelBundle, key_prefix: str) -> None:
     render_chart(fig, key=f"{key_prefix}_3d_{view[:6]}_{x_idx}_{y_idx}_{cam_n}")
 
 
-# ---------------------------------------------------------------------------
-# Unified results section
-# ---------------------------------------------------------------------------
-
 def render_results(
     bundle: ModelBundle,
     key_prefix: str,
@@ -1009,7 +967,7 @@ def render_results(
                 f"{bundle.n_features} feature(s) · fit {bundle.fit_time * 1000:.1f} ms."
             )
 
-    tab_labels = ["🎛️ 2D Visualization Studio", "🧊 3D Visualization Studio"]
+    tab_labels = ["2D Visualization Studio", "3D Visualization Studio"]
     extra_tabs = list(extra_tabs or [])
     tab_labels += [label for label, _ in extra_tabs]
     tabs = st.tabs(tab_labels)
@@ -1028,13 +986,13 @@ def standard_diagnostics(bundle: ModelBundle, key_prefix: str,
     tabs: list[tuple[str, Callable[[], None]]] = []
     if bundle.task == "Classification":
         if "confusion" in include:
-            tabs.append(("🔢 Confusion matrix", lambda: diagnostic_confusion(bundle, key_prefix)))
+            tabs.append(("Confusion matrix", lambda: diagnostic_confusion(bundle, key_prefix)))
         if "roc" in include:
-            tabs.append(("📈 ROC & PR curves", lambda: diagnostic_roc_pr(bundle, key_prefix)))
+            tabs.append(("ROC & PR curves", lambda: diagnostic_roc_pr(bundle, key_prefix)))
     if "importance" in include:
-        tabs.append(("⭐ Feature importance", lambda: diagnostic_importance(bundle)))
+        tabs.append(("Feature importance", lambda: diagnostic_importance(bundle)))
     if "learning" in include:
-        tabs.append(("📚 Learning curve", lambda: _learning_curve_tab(bundle, key_prefix)))
+        tabs.append(("Learning curve", lambda: _learning_curve_tab(bundle, key_prefix)))
     return tabs
 
 

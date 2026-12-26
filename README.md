@@ -1,4 +1,6 @@
-# ML Playground
+
+# Machine Learning Playground
+
 
 An interactive machine learning platform built with Python and Streamlit to explore, visualize, and understand machine learning algorithms through hands-on experimentation.
 

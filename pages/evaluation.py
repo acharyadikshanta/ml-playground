@@ -102,10 +102,6 @@ def _build_classifier(algo: str, max_iter: int, k: int, depth, rf_n: int, rs: in
     raise ValueError(algo)
 
 
-# ---------------------------------------------------------------------------
-# Tabs
-# ---------------------------------------------------------------------------
-
 def _metric_guide_cls(bundle) -> None:
     m = bundle.metrics
     y_test, y_pred = bundle.y_test, bundle.y_pred_test
@@ -380,7 +376,6 @@ def render() -> None:
         "Evaluate a model the way an analyst does: pick a dataset and algorithm, train it on the shared split, then read "
         "the metrics, confusion matrix, threshold trade-offs, ROC/PR curves and residual diagnostics with plain-language "
         "explanations of what every number means.",
-        icon="📏",
     )
 
     bundle_in = dataset_bar("eval", task=None, caption="Evaluation always uses the active shared dataset, split and scaling.")
@@ -507,7 +502,7 @@ def render() -> None:
                 f"({bundle.metrics['accuracy']:.3f}): the model is overfitting. Try a simpler model, stronger "
                 "regularisation or more data.", "warning")
 
-    tabs = st.tabs(["📋 Metrics & plain-language guide", "🎯 Diagnostic plots", "🧊 3D view"])
+    tabs = st.tabs(["Metrics & plain-language guide", "Diagnostic plots", "3D view"])
     with tabs[0]:
         if task == "Classification":
             _metric_guide_cls(bundle)

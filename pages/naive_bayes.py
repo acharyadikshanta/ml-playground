@@ -118,10 +118,6 @@ def _all_log_likelihoods(bundle, X_raw: np.ndarray) -> tuple[np.ndarray, np.ndar
     return fl.sum(axis=2), fl
 
 
-# ---------------------------------------------------------------------------
-# Views
-# ---------------------------------------------------------------------------
-
 def _distributions_view(bundle, key_prefix: str) -> None:
     core = _core(bundle.estimator)
     scaler = bundle.extras["split"].get("scaler")
@@ -180,7 +176,6 @@ def _distributions_view(bundle, key_prefix: str) -> None:
                           legend=dict(orientation="h", y=1.03, x=0.5, xanchor="center", yanchor="bottom"))
         render_chart(fig, key=f"{key_prefix}_nb_featdist")
 
-    # Priors
     figp = go.Figure(go.Bar(x=cnames, y=priors, marker_color=NB_PALETTE[: len(cnames)],
                             text=[f"{p:.3f}" for p in priors], textposition="outside"))
     figp.update_layout(title="Class prior P(class) — the model's learned (or uniform) beliefs before seeing features",
@@ -198,7 +193,6 @@ def _distributions_view(bundle, key_prefix: str) -> None:
         st.markdown("**Probability that feature is 'present' (x > binarize) per class**")
         show_dataframe(tbl.T.reset_index().rename(columns={"index": "Class"}))
 
-    # Likelihoods / posteriors of a selected observation
     st.markdown("### One observation: likelihood → posterior")
     n_test = len(bundle.X_test)
     q = p_slider("Test observation index", 0, n_test - 1, key="nb_sample", default=0)
@@ -258,7 +252,7 @@ def _inspect_view(bundle, key_prefix: str) -> None:
         rows.append({"Class": str(name), "P(x|c) from features (log-sum)": float(fl[c].sum()),
                      "Our posterior from the formula": float(post[c]),
                      "Model predict_proba": float(probs_model[c]),
-                     "True class": "✓" if c == int(bundle.y_test[int(q)]) else ""})
+                     "True class": "yes" if c == int(bundle.y_test[int(q)]) else ""})
     show_dataframe(pd.DataFrame(rows).round(6))
     st.caption("The 'our posterior' column recomputes Bayes' rule feature by feature from the fitted "
                "parameters; it matches the model's `predict_proba` output, confirming the calculation.")
@@ -280,7 +274,6 @@ def render() -> None:
         "A probabilistic classifier built on Bayes' theorem and a bold assumption: given the class, "
         "every feature is independent. Explore Gaussian, Multinomial and Bernoulli variants, inspect "
         "priors, likelihoods, posteriors and the decision regions they produce.",
-        icon="🧮",
     )
 
     bundle_in = dataset_bar("nb", task="Classification",
@@ -357,8 +350,8 @@ def render() -> None:
 
     section("Results", "Metrics on the test split, then the Visualization Studio and the Bayes inspection tools.")
     render_results(bundle, "nb", extra_tabs=[
-        ("📐 Priors, likelihoods & posteriors", lambda: _distributions_view(bundle, "nb")),
-        ("🔬 Recompute Bayes' rule", lambda: _inspect_view(bundle, "nb")),
+        ("Priors, likelihoods & posteriors", lambda: _distributions_view(bundle, "nb")),
+        ("Recompute Bayes' rule", lambda: _inspect_view(bundle, "nb")),
     ] + standard_diagnostics(bundle, "nb", include=("confusion", "roc", "learning")))
 
     explanation(r"""

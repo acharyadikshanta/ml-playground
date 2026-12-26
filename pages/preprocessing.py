@@ -70,7 +70,7 @@ def _run_pipeline(bundle: dict, task: str, *, drop_dups: bool, inject: bool, mis
     n_input = len(X_raw)
     numeric_cols = [c for c in features if pd.api.types.is_numeric_dtype(X_raw[c])]
 
-    # 1) duplicate rows ------------------------------------------------------
+    # duplicate rows
     both = pd.concat([X_raw, y_raw.rename("__target__")], axis=1)
     n_dups = int(both.duplicated().sum())
     X_df, y_series = X_raw, y_raw.copy()
@@ -80,7 +80,7 @@ def _run_pipeline(bundle: dict, task: str, *, drop_dups: bool, inject: bool, mis
         y_series = y_series.loc[keep].reset_index(drop=True)
     n_after_dups = len(X_df)
 
-    # 2) missing-value injection (demo) --------------------------------------
+    # inject missing values for the demo
     if inject and missing_frac > 0:
         arr = np.array(X_df.to_numpy(dtype=object), dtype=object, copy=True)
         n_mask = int(arr.size * missing_frac)
@@ -94,7 +94,7 @@ def _run_pipeline(bundle: dict, task: str, *, drop_dups: bool, inject: bool, mis
         X_work = X_df.copy()
     missing_injected = X_work.isna().sum()
 
-    # 3) imputation -----------------------------------------------------------
+    # imputation
     X_imp = X_work.copy()
     fill_values = {}
     for c in X_imp.columns:
@@ -112,7 +112,7 @@ def _run_pipeline(bundle: dict, task: str, *, drop_dups: bool, inject: bool, mis
             X_imp[c] = X_imp[c].fillna(fill)
     missing_after_impute = int(X_imp.isna().sum().sum())
 
-    # 4) categorical encoding -------------------------------------------------
+    # categorical encoding
     X_imp = X_imp.reset_index(drop=True)
     enc_names: list[str] = []
     parts: list[np.ndarray] = []
@@ -149,7 +149,7 @@ def _run_pipeline(bundle: dict, task: str, *, drop_dups: bool, inject: bool, mis
     X_enc_df = pd.DataFrame(X_enc, columns=enc_names)
     y_values = y_series.to_numpy()
 
-    # 5) outlier handling -----------------------------------------------------
+    # outlier handling
     outlier_df = _outlier_table(X_enc_df, enc_names)
     X_out = X_enc.copy()
     n_removed = 0
@@ -170,7 +170,7 @@ def _run_pipeline(bundle: dict, task: str, *, drop_dups: bool, inject: bool, mis
         n_removed = int((~keep_rows).sum())
         X_out, y_values = X_out[keep_rows], y_values[keep_rows]
 
-    # 6) target encoding ------------------------------------------------------
+    # target encoding
     classes: list[str] = []
     if task == "Classification":
         le_y = LabelEncoder()
@@ -179,7 +179,7 @@ def _run_pipeline(bundle: dict, task: str, *, drop_dups: bool, inject: bool, mis
     else:
         y_enc = pd.to_numeric(pd.Series(y_values), errors="coerce").astype(float).fillna(0.0).to_numpy()
 
-    # 7) split + scaling (scaler fitted on training rows only) ----------------
+    # split and scale; the scaler is fitted on training rows only
     cfg = get_data_config()
     test_size = float(cfg.get("test_size", 0.2)); rs = int(cfg.get("random_state", 42))
     strat_arg = None
@@ -429,7 +429,6 @@ def render() -> None:
         "Data Preprocessing",
         "Walk through a real preprocessing pipeline — missing values, duplicates, categorical encoding, outlier "
         "handling, scaling, train/test splitting, class imbalance and SMOTE — with before/after evidence at every step.",
-        icon="🧹",
     )
 
     bundle = dataset_bar("prep", task=None,
@@ -445,7 +444,6 @@ def render() -> None:
     categorical_cols = [c for c in features if not pd.api.types.is_numeric_dtype(X_raw_df[c])]
     numeric_cols = [c for c in features if pd.api.types.is_numeric_dtype(X_raw_df[c])]
 
-    # ------------------------------------------------------------------ controls
     section("1 · Cleaning & imputation", "Demonstrate missing-value handling and duplicate removal on the real data.")
     with st.container(border=True):
         c1, c2, c3, c4, c5 = st.columns([1.1, 1.2, 1.1, 1.2, 1.5])
@@ -511,7 +509,6 @@ def render() -> None:
                         impute=impute, const=const, cat_cols=list(cat_cols), encoding=encoding,
                         encode_target=bool(encode_target), outlier=outlier, scale=scale, stratify=bool(stratify))
 
-    # ------------------------------------------------------------------ SMOTE
     smote_on = False
     balanced = None
     if task == "Classification":
@@ -533,7 +530,7 @@ def render() -> None:
                     except Exception as exc:
                         st.error(f"SMOTE failed on this dataset: {exc}")
 
-    # Persist the prepared data for other pages / inspection.
+    # persist the prepared data for other pages
     st.session_state["prep_X_train"] = out["X_train_s"]
     st.session_state["prep_X_test"] = out["X_test_s"]
     st.session_state["prep_y_train"] = out["y_train"]
@@ -550,7 +547,6 @@ def render() -> None:
         "n_train": int(len(out["y_train"])), "n_test": int(len(out["y_test"])), "n_features": len(out["enc_names"]),
     }
 
-    # ------------------------------------------------------------------ results
     section("3 · Before / after summary", "What changed, how many rows remain, and what the model actually receives.")
     metric_row([
         ("Rows (input → output)", f"{out['n_input']:,} → {len(out['y_train']) + len(out['y_test']):,}"),
@@ -565,8 +561,8 @@ def render() -> None:
         st.caption(f"SMOTE is active: balanced training set = {len(balanced[1])} rows × {balanced[0].shape[1]} features "
                    "(stored in `prep_X_train_bal`, `prep_y_train_bal`).")
 
-    tabs = st.tabs(["📊 Distributions before / after", "🧼 Data quality & steps", "⚖️ Class balance & SMOTE",
-                    "🎯 Scaling effects on models"])
+    tabs = st.tabs(["Distributions before / after", "Data quality & steps", "Class balance & SMOTE",
+                    "Scaling effects on models"])
     with tabs[0]:
         opts = out["numeric_cols"] or out["enc_names"]
         if "p_prep_feat" not in st.session_state and opts:

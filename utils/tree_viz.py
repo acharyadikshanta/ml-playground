@@ -97,7 +97,7 @@ def export_tree_dot(est, feature_names: Sequence[str], class_names: Sequence[str
         if is_leaf and task == "Classification":
             label_lines.append(f"class = {pred}")
         label = "\n".join(label_lines)
-        # Colour by majority class / prediction, shaded by impurity (purer = stronger).
+        # colour by predicted class, shade by impurity (purer = stronger)
         if task == "Classification" and len(class_names):
             pred_idx = int(np.argmax(value)) if len(value) == len(class_names) else 0
             base = PALETTE[pred_idx % len(PALETTE)]
@@ -226,24 +226,20 @@ def _viewer_html(svg: str, height: int, dark: bool = False) -> str:
     css = (_VIEWER_CSS.replace("HEIGHT", str(int(height)))
            .replace("var(--tree-bg, #ffffff)", bg)
            .replace("var(--tree-border, rgba(148,163,184,0.45))", border))
-    # Graphviz SVGs include a white polygon background; make it transparent so dark theme looks right.
+    # Graphviz adds a white background polygon; make it transparent for dark mode.
     svg = svg.replace('fill="white"', 'fill="transparent"')
     svg = svg.replace('stroke="white"', 'stroke="transparent"')
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{css}</style></head>
 <body><div class="tree-wrap" id="tree-wrap">
 <div class="tree-bar">
-  <button data-act="in" title="Zoom in">＋</button>
-  <button data-act="out" title="Zoom out">－</button>
+  <button data-act="in" title="Zoom in">+</button>
+  <button data-act="out" title="Zoom out">-</button>
   <button data-act="reset" title="Reset view">Reset</button>
 </div>
 {svg}
 <div class="tree-hint">Scroll to zoom · drag to pan · double-click to reset — all nodes shown, nothing truncated</div>
 </div><script>{_VIEWER_JS}</script></body></html>"""
 
-
-# ---------------------------------------------------------------------------
-# Plotly fallback (same complete layout, drawn hierarchically)
-# ---------------------------------------------------------------------------
 
 def _tree_layout_plotly(est, feature_names, class_names, task: str) -> go.Figure:
     tree = est.tree_

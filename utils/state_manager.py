@@ -29,10 +29,6 @@ from utils.datasets import (
     to_dataframe,
 )
 
-# ---------------------------------------------------------------------------
-# Constants
-# ---------------------------------------------------------------------------
-
 DEFAULT_DATA_CONFIG: dict = {
     "test_size": 0.2,
     "random_state": 42,
@@ -88,10 +84,6 @@ def init_state() -> None:
             pass
 
 
-# ---------------------------------------------------------------------------
-# Task helpers
-# ---------------------------------------------------------------------------
-
 def infer_task(series: pd.Series) -> str:
     """Best-effort inference of task type from the target column."""
     s = series.dropna()
@@ -127,10 +119,6 @@ def _coerce_feature_frame(df: pd.DataFrame, features: list) -> pd.DataFrame:
         out[col] = vals
     return out
 
-
-# ---------------------------------------------------------------------------
-# Shared dataset registry
-# ---------------------------------------------------------------------------
 
 def load_builtin_frame(task: str, name: str) -> pd.DataFrame:
     if task == "Regression":
@@ -226,8 +214,8 @@ def add_custom_dataset(
 
 
 def get_data_config() -> dict:
-    # ``init_state()`` (called from app.main) normally creates this dict; create
-    # it here too so pages/fragments executed without that sequence still work.
+    # app.main() normally calls init_state(); create the defaults here too so
+    # pages run directly still work.
     cfg = st.session_state.get("data_config")
     if not isinstance(cfg, dict):
         cfg = dict(DEFAULT_DATA_CONFIG)
@@ -397,13 +385,9 @@ def split_bundle(
     }
 
 
-# ---------------------------------------------------------------------------
-# Persistent widgets
-#
-# Streamlit removes widget state when a widget is not rendered on a run.  Each
-# helper below mirrors the widget value into a plain ``p_<key>`` session key so
-# that it survives navigating to another page and back.
-# ---------------------------------------------------------------------------
+# Streamlit drops widget state for widgets that are not rendered on a run.
+# These helpers mirror each value into a plain p_<key> session key so it
+# survives navigating to another page and back.
 
 def _prepare_widget(key: str, default: Any, options: Optional[list] = None,
                     on_change: Optional[Callable[[], None]] = None):
@@ -416,9 +400,7 @@ def _prepare_widget(key: str, default: Any, options: Optional[list] = None,
     if options is not None and stored not in options:
         stored = default if default in options else options[0]
         st.session_state[store_key] = stored
-    # The persisted store is authoritative. Streamlit may have dropped the
-    # widget key while another page was active, or a callback may have updated
-    # the store explicitly; sync before the widget is instantiated.
+    # The persisted value wins over whatever the widget key still holds.
     st.session_state[w_key] = stored
 
     def _sync() -> None:
@@ -440,8 +422,7 @@ def p_selectbox(label, options, key, default=None, index=None, on_change=None, *
         index = options.index(default) if default in options else 0
     store_key, w_key, _sync = _prepare_widget(key, default, options, on_change)
     kwargs.pop("key", None)
-    # The widget key already holds the persisted selection, so we do not pass
-    # an index that could conflict with the session-state value.
+    # Don't pass an index: it would conflict with the session-state key.
     return st.selectbox(label, options, key=w_key, on_change=_sync, **kwargs)
 
 

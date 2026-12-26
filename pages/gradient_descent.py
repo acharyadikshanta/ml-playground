@@ -38,10 +38,6 @@ METHODS = ["Batch", "Stochastic (SGD)", "Mini-Batch"]
 PALETTE = v2.PALETTE
 
 
-# ---------------------------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------------------------
-
 def _run_gd(kind: str, x: np.ndarray, y: np.ndarray, lr: float, iters: int,
             batch: int, w0: float, b0: float, rs: int):
     with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
@@ -95,10 +91,6 @@ def _stable_lr(x: np.ndarray, y: np.ndarray) -> tuple[float, float]:
     lam = float(np.linalg.eigvalsh(H).max())
     return lam, (2.0 / lam if lam > 0 else float("inf"))
 
-
-# ---------------------------------------------------------------------------
-# Plots for the current step
-# ---------------------------------------------------------------------------
 
 def _line_chart(st: dict, k: int) -> go.Figure:
     res = st["result"]
@@ -223,10 +215,6 @@ def _surface_3d_chart(st: dict, k: int) -> go.Figure:
     return fig
 
 
-# ---------------------------------------------------------------------------
-# Step rendering + animation controls
-# ---------------------------------------------------------------------------
-
 def _grad_trace_line(costs: np.ndarray) -> float:
     return float(np.nanmin(costs)) if np.isfinite(costs).any() else float("nan")
 
@@ -258,7 +246,6 @@ def _render_step(state: dict, k: int, inside_fragment: bool) -> None:
         callout("The parameters diverged (cost became infinite/NaN). The learning rate is too large for "
                 "this feature scale — press Reset and try a smaller learning rate.", "error")
 
-    # ---- Parameter update panel ----
     p1, p2 = st.columns(2)
     with p1:
         st.markdown("**Update that produced this state** *(real numbers from the run)*")
@@ -359,25 +346,24 @@ def _player() -> None:
     playing = bool(st.session_state.get("gd_playing", False))
     speed = int(p_state("gd_speed", 8))
 
-    # ---- animation control bar (updates the state via callbacks) ----
     c1, c2, c3, c4, c5, c6 = st.columns([1.1, 0.9, 0.9, 0.9, 0.9, 1.6])
     with c1:
         if playing:
-            st.button("⏸ Pause", key="gd_btn_play", width="stretch", type="primary", on_click=_cb_pause)
+            st.button("Pause", key="gd_btn_play", width="stretch", type="primary", on_click=_cb_pause)
         elif step >= total:
-            st.button("↻ Replay", key="gd_btn_play", width="stretch", type="primary", on_click=_cb_play)
+            st.button("Replay", key="gd_btn_play", width="stretch", type="primary", on_click=_cb_play)
         elif step == 0:
-            st.button("▶ Start", key="gd_btn_play", width="stretch", type="primary", on_click=_cb_play)
+            st.button("Start", key="gd_btn_play", width="stretch", type="primary", on_click=_cb_play)
         else:
-            st.button("▶ Resume", key="gd_btn_play", width="stretch", type="primary", on_click=_cb_play)
+            st.button("Resume", key="gd_btn_play", width="stretch", type="primary", on_click=_cb_play)
     with c2:
-        st.button("⏭ Single Step", key="gd_btn_step", width="stretch", on_click=_cb_step, args=(1,))
+        st.button("Single Step", key="gd_btn_step", width="stretch", on_click=_cb_step, args=(1,))
     with c3:
-        st.button("⏮ Back", key="gd_btn_back", width="stretch", on_click=_cb_step, args=(-1,))
+        st.button("Back", key="gd_btn_back", width="stretch", on_click=_cb_step, args=(-1,))
     with c4:
-        st.button("⟲ Reset", key="gd_btn_reset", width="stretch", on_click=_cb_reset)
+        st.button("Reset", key="gd_btn_reset", width="stretch", on_click=_cb_reset)
     with c5:
-        st.button("⏩ Jump to end", key="gd_btn_end", width="stretch", on_click=_cb_end)
+        st.button("Jump to end", key="gd_btn_end", width="stretch", on_click=_cb_end)
     with c6:
         p_slider("Animation speed (steps / second)", 1, 20, key="gd_speed", default=8)
 
@@ -388,7 +374,7 @@ def _player() -> None:
             step += 1
         else:
             st.session_state.gd_playing = False
-        st.caption(f"▶ Playing at {speed} steps/second — press **Pause** to stop, or scrub with Single Step.")
+        st.caption(f"Playing at {speed} steps/second — press **Pause** to stop, or scrub with Single Step.")
     elif step >= total:
         st.caption("Finished. Press **Replay** to animate from the initial parameters, or **Reset** and "
                    "step through manually.")
@@ -402,7 +388,6 @@ def render() -> None:
         "The optimization engine behind most of machine learning. Watch real gradient-descent updates "
         "move (w, b) downhill on the cost surface for Batch, Stochastic and Mini-Batch variants — "
         "step by step, with the actual gradients shown at every iteration.",
-        icon="⚡",
     )
 
     bundle_in = dataset_bar("gd", task="Regression",
@@ -498,7 +483,7 @@ def render() -> None:
     _player()
 
     section("3 · Compare and experiment", "Run extra experiments on the same data without losing your main run.")
-    tab_cmp, tab_lr = st.tabs(["⚖️ Batch vs SGD vs Mini-Batch", "🎚️ Learning-rate experiments"])
+    tab_cmp, tab_lr = st.tabs(["Batch vs SGD vs Mini-Batch", "Learning-rate experiments"])
     with tab_cmp:
         st.markdown("Run all three variants with the **same** initial parameters, learning rate, epochs "
                     "and data, then compare how each one descends.")

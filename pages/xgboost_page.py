@@ -34,10 +34,6 @@ def _meta(bundle) -> dict:
     return bundle.extras["xgb_params"]
 
 
-# ---------------------------------------------------------------------------
-# Boosting progression round by round
-# ---------------------------------------------------------------------------
-
 def _use_best_round(bundle, best_round: int, key_prefix: str) -> None:
     est = bundle.estimator
     split = bundle.extras["split"]
@@ -139,10 +135,6 @@ def _progression_tab(bundle, key_prefix: str) -> None:
             render_chart(figk, key=f"{key_prefix}_xgb_prog_regions_{k}")
 
 
-# ---------------------------------------------------------------------------
-# Train vs validation loss during boosting
-# ---------------------------------------------------------------------------
-
 def _loss_tab(bundle, key_prefix: str) -> None:
     est = bundle.estimator
     split = bundle.extras["split"]
@@ -239,7 +231,6 @@ def render() -> None:
         "Extreme Gradient Boosting builds trees one after another, each fitted to the residual errors of the "
         "current ensemble using gradient and Hessian information, with regularisation on leaf weights. Watch the "
         "loss fall, the regions sharpen and the accuracy climb round by round.",
-        icon="⚡",
     )
 
     bundle_in = dataset_bar("xgb", task="Classification",
@@ -345,8 +336,8 @@ def render() -> None:
     section("Results", "Metrics on the test split, then the 2D/3D Visualization Studio, the boosting progress view "
                        "and the train/validation loss experiment.")
     render_results(bundle, "xgb", extra_tabs=[
-        ("📈 Boosting progression", lambda: _progression_tab(bundle, "xgb")),
-        ("📉 Train vs validation loss", lambda: _loss_tab(bundle, "xgb")),
+        ("Boosting progression", lambda: _progression_tab(bundle, "xgb")),
+        ("Train vs validation loss", lambda: _loss_tab(bundle, "xgb")),
     ] + standard_diagnostics(bundle, "xgb", include=("importance", "confusion", "roc", "learning")))
 
     explanation(r"""

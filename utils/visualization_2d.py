@@ -23,10 +23,6 @@ TRAIN_SYMBOLS = ["circle", "circle", "circle", "circle"]
 TEST_SYMBOLS = ["diamond", "diamond", "diamond", "diamond"]
 
 
-# ---------------------------------------------------------------------------
-# Small helpers
-# ---------------------------------------------------------------------------
-
 def class_color_map(classes: Sequence, colors: Optional[Sequence[str]] = None) -> dict:
     colors = colors or PALETTE
     return {str(c): colors[i % len(colors)] for i, c in enumerate(classes)}
@@ -90,10 +86,6 @@ def density_contours_2d(fig: go.Figure, x: np.ndarray, y: np.ndarray, color: str
             line=dict(color=color, width=width), opacity=0.55,
         ))
 
-
-# ---------------------------------------------------------------------------
-# Generic 2D data-space scatter
-# ---------------------------------------------------------------------------
 
 def scatter_2d(
     df: pd.DataFrame,
@@ -253,10 +245,6 @@ def scatter_2d(
     return fig, colorbar_title
 
 
-# ---------------------------------------------------------------------------
-# Class distribution / 1D distribution helpers
-# ---------------------------------------------------------------------------
-
 def class_distribution_chart(y: Sequence, title: str = "Class distribution",
                              height: int = 320, horizontal: bool = False,
                              colorscale: Optional[Sequence[str]] = None) -> go.Figure:
@@ -368,10 +356,6 @@ def pairwise_splom(df: pd.DataFrame, features: Sequence[str], target: str,
                       legend=dict(orientation="h", y=1.02, x=0.5, xanchor="center"))
     return fig
 
-
-# ---------------------------------------------------------------------------
-# Model decision slices (2D) for arbitrary feature counts
-# ---------------------------------------------------------------------------
 
 def build_slice_grid_2d(
     X: np.ndarray, x_idx: int, y_idx: int, n_grid: int = 120,
@@ -518,10 +502,6 @@ def decision_slice_2d(
     fig.update_yaxes(title_text=feature_names[y_idx], zeroline=False)
     return fig
 
-
-# ---------------------------------------------------------------------------
-# Metric curves
-# ---------------------------------------------------------------------------
 
 def curve_figure(series: dict, title: str, x_title: str, y_title: str,
                  height: int = 420, markers: bool = False, hline: Optional[float] = None,

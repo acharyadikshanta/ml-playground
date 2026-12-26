@@ -20,10 +20,6 @@ from utils.visualization_2d import PALETTE
 DEFAULT_CAMERA = dict(eye=dict(x=1.55, y=1.45, z=1.05), center=dict(x=0, y=0, z=0))
 
 
-# ---------------------------------------------------------------------------
-# Grid helpers
-# ---------------------------------------------------------------------------
-
 def build_slice_grid_3d(
     X: np.ndarray,
     dims: Sequence[int],
@@ -88,10 +84,6 @@ def _hover_class(X: np.ndarray, labels: Sequence, feature_names: Sequence[str],
         hover.append("<br>".join(parts))
     return hover
 
-
-# ---------------------------------------------------------------------------
-# 3D scatter (Data Space Explorer + model pages)
-# ---------------------------------------------------------------------------
 
 def scatter_3d(
     df: pd.DataFrame,
@@ -226,10 +218,6 @@ def scatter_3d(
     return fig
 
 
-# ---------------------------------------------------------------------------
-# Classification: 3D scatter + real prediction slice planes / isosurface
-# ---------------------------------------------------------------------------
-
 def prediction_regions_3d(
     predict_fn: Callable[[np.ndarray], np.ndarray],
     X_train: np.ndarray,
@@ -360,7 +348,6 @@ def prediction_regions_3d(
                 name="Decision boundary P = 0.5",
             ))
 
-    # Observations.
     if show_points:
         for Xp, yp, is_test in [(X_train, y_train, False)] + (
             [(np.asarray(X_test, dtype=float), np.asarray(y_test).astype(int), True)]
@@ -402,10 +389,6 @@ def prediction_regions_3d(
     )
     return fig
 
-
-# ---------------------------------------------------------------------------
-# Regression: 3D observations + regression/prediction surface + error stems
-# ---------------------------------------------------------------------------
 
 def regression_surface_3d(
     predict_fn: Callable[[np.ndarray], np.ndarray],
@@ -490,10 +473,6 @@ def regression_surface_3d(
     )
     return fig
 
-
-# ---------------------------------------------------------------------------
-# 3D density + 3D class distribution (true 3D bars)
-# ---------------------------------------------------------------------------
 
 def binned_density_3d(
     x: np.ndarray, y: np.ndarray, z: np.ndarray, bins: int = 10,

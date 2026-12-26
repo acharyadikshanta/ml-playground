@@ -36,14 +36,10 @@ def _n_params(est) -> int:
     return int(sum(p.numel() for p in est.parameters()))
 
 
-# ---------------------------------------------------------------------------
-# Architecture diagram + weights
-# ---------------------------------------------------------------------------
-
 def _diagram(bundle, max_nodes: int = 12) -> go.Figure:
     est = bundle.estimator
     arch = est.architecture()
-    n_layers = len(arch) + 1                      # input + hidden + output
+    n_layers = len(arch) + 1
     sizes = [est.input_dim_] + [layer["out"] for layer in arch]
     in_names = bundle.feature_names
     out_names = [str(c) for c in bundle.class_names]
@@ -82,7 +78,6 @@ def _diagram(bundle, max_nodes: int = 12) -> go.Figure:
                                      line=dict(color=f"rgba({col},{0.15 + 0.6 * strength:.2f})",
                                                width=0.4 + 2.8 * strength),
                                      hovertemplate=f"{layer['name']}: w[{o},{i}] = {w:+.4f}<extra></extra>"))
-    # Nodes
     for li, s in enumerate(sizes):
         idx = shown_idx[li]
         xs = [pos[li][u][0] for u in idx]
@@ -185,10 +180,6 @@ def _architecture_tab(bundle, key_prefix: str) -> None:
         st.latex(r"z = W a_{\text{prev}} + b, \qquad a = g(z)")
 
 
-# ---------------------------------------------------------------------------
-# Training history
-# ---------------------------------------------------------------------------
-
 def _history_tab(bundle, key_prefix: str) -> None:
     est = bundle.estimator
     hist = getattr(est, "history_", None)
@@ -243,10 +234,6 @@ def _history_tab(bundle, key_prefix: str) -> None:
                f"**{bundle.metrics['accuracy']:.4f}**.")
 
 
-# ---------------------------------------------------------------------------
-# Forward pass + backpropagation inspector
-# ---------------------------------------------------------------------------
-
 def _inspector_tab(bundle, key_prefix: str) -> None:
     est = bundle.estimator
     split = bundle.extras["split"]
@@ -265,7 +252,7 @@ def _inspector_tab(bundle, key_prefix: str) -> None:
     metric_row([
         ("Observation", f"test row #{q}"),
         ("True class", str(bundle.class_names[y_true])),
-        ("Predicted class", str(bundle.class_names[pred]), None, "✓ correct" if pred == y_true else "✗ wrong"),
+        ("Predicted class", str(bundle.class_names[pred]), None, "correct" if pred == y_true else "wrong"),
         ("Model probability of prediction", f"{probs[pred]:.4f}"),
         ("Cross-entropy loss (this row)", f"{grad['loss']:.4f}"),
     ])
@@ -367,7 +354,6 @@ def render() -> None:
         "A feed-forward neural network in PyTorch: layers of weighted sums followed by non-linear activations, "
         "trained by backpropagation and gradient-based optimisers. Build the architecture, watch the loss curves, "
         "inspect the weights and follow one observation through the forward and backward pass.",
-        icon="🧠",
     )
 
     bundle_in = dataset_bar("mlp", task="Classification",
@@ -478,10 +464,10 @@ def render() -> None:
     section("3 · Results", "Metrics on the test split, the 2D/3D Visualization Studio, then the architecture diagram, "
                            "training history and the forward/backward-pass inspector.")
     render_results(bundle, "mlp", extra_tabs=[
-        ("🧠 Architecture, weights & biases", lambda: _architecture_tab(bundle, "mlp")),
-        ("📈 Training history", lambda: _history_tab(bundle, "mlp")),
-        ("🔬 Forward pass & backprop", lambda: _inspector_tab(bundle, "mlp")),
-        ("🎯 Feature sensitivity", lambda: _sensitivity_tab(bundle, "mlp")),
+        ("Architecture, weights & biases", lambda: _architecture_tab(bundle, "mlp")),
+        ("Training history", lambda: _history_tab(bundle, "mlp")),
+        ("Forward pass & backprop", lambda: _inspector_tab(bundle, "mlp")),
+        ("Feature sensitivity", lambda: _sensitivity_tab(bundle, "mlp")),
     ] + standard_diagnostics(bundle, "mlp", include=("confusion", "roc")))
 
     explanation(r"""

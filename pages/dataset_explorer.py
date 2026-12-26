@@ -193,7 +193,6 @@ def _explore(bundle: dict) -> None:
     st.caption(f"{kind} · task **{bundle['task']}** · target `{bundle['target']}` · "
                f"{len(bundle['features'])} selected feature(s): {', '.join(bundle['features'])}")
 
-    # ---- Overview -------------------------------------------------------
     section("Overview", "Shape, data quality and selected columns.")
     n_missing = int(df_all.isna().sum().sum())
     n_dup = int(df_all.duplicated().sum())
@@ -249,7 +248,6 @@ def _explore(bundle: dict) -> None:
                              "Most frequent count": int(vc.iloc[0]) if len(vc) else 0})
             show_dataframe(pd.DataFrame(rows))
 
-    # ---- Target ---------------------------------------------------------
     section("Target distribution", f"`{bundle['target']}` as used by every model page.")
     tgt = df_all[bundle["target"]]
     if bundle["task"] == "Classification":
@@ -266,7 +264,6 @@ def _explore(bundle: dict) -> None:
         render_chart(v2.feature_histogram(df_all, bundle["target"], nbins=35, title=f"Distribution of {bundle['target']}",
                                           height=340), key="de_target_dist")
 
-    # ---- Correlations & outliers ---------------------------------------
     section("Correlations & outliers", "Linear relationships between numeric columns and IQR outlier hints.")
     if len(numeric_cols) >= 2:
         render_chart(v2.correlation_heatmap(df_all, numeric_cols, title="Correlation matrix (raw numeric columns)",
@@ -296,7 +293,6 @@ def _explore(bundle: dict) -> None:
     else:
         st.caption("IQR outlier check: no values fall outside [Q1 − 1.5·IQR, Q3 + 1.5·IQR].")
 
-    # ---- Shared split preview -------------------------------------------
     section("Split & scaling preview", "These controls are the shared configuration used by every algorithm page.")
     config_controls("cfg")
     prev = split_bundle(bundle)
@@ -336,14 +332,13 @@ def render() -> None:
         "Dataset Explorer",
         "The single place where datasets are loaded, inspected and configured. Whatever you pick here becomes the "
         "shared dataset used by every page: same target, same features, same split and scaling.",
-        icon="📁",
     )
 
     flash = st.session_state.pop("de_flash", None)
     if flash:
         st.success(flash)
 
-    tabs = st.tabs(["📦 Active dataset & features", "🗂️ Built-in datasets", "⬆️ Upload CSV"])
+    tabs = st.tabs(["Active dataset & features", "Built-in datasets", "Upload CSV"])
     with tabs[1]:
         with st.container(border=True):
             _render_builtin_tab()

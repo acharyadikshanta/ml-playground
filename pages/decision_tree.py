@@ -136,7 +136,6 @@ def render() -> None:
         "Decision Tree",
         "A flow-chart of if/else questions learned from the data. Inspect the complete tree, change how splits "
         "are chosen and constrained, and see how depth controls the bias–variance trade-off.",
-        icon="🌳",
     )
 
     bundle_in = dataset_bar("dt", task="Classification",
@@ -238,8 +237,8 @@ def render() -> None:
     section("Results", "Metrics on the test split, then the 2D/3D Visualization Studio, the complete tree and the "
                        "complexity experiment.")
     render_results(bundle, "dt", extra_tabs=[
-        ("🌳 Complete decision tree", lambda: _tree_tab(bundle, "dt")),
-        ("📈 Depth & complexity experiment", lambda: _complexity_tab(bundle, "dt")),
+        ("Complete decision tree", lambda: _tree_tab(bundle, "dt")),
+        ("Depth & complexity experiment", lambda: _complexity_tab(bundle, "dt")),
     ] + standard_diagnostics(bundle, "dt", include=("confusion", "roc", "learning")))
 
     explanation(r"""

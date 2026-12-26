@@ -196,10 +196,6 @@ def _train_all(split: dict, selected: list[str], task: str, *, scaling: str, max
             "n_classes": n_classes, "scaling": scaling, "selected": list(selected)}
 
 
-# ---------------------------------------------------------------------------
-# Tabs
-# ---------------------------------------------------------------------------
-
 def _leaderboard_tab(res: dict, metric_label: str) -> None:
     task = res["task"]
     metric_map = CLS_METRICS if task == "Classification" else REG_METRICS
@@ -488,7 +484,6 @@ def render() -> None:
         "Train several algorithms on the exact same dataset, features, target, split and preprocessing pipeline, then "
         "compare metrics, speed, complexity, decision regions, confusion matrices, ROC/PR curves and feature "
         "importance side by side.",
-        icon="⚖️",
     )
 
     bundle = dataset_bar("comp", task=None, caption="All models below use this shared dataset and split.")
@@ -569,7 +564,7 @@ def render() -> None:
     full_sig = _signature(ds_sig, hyper_sig)
     res = st.session_state.get("comparison_results")
 
-    clicked = st.button("🚀  Train & compare all selected models", key="comp_train", type="primary", width="stretch")
+    clicked = st.button("Train & compare all selected models", key="comp_train", type="primary", width="stretch")
     need = clicked or res is None or res.get("data_sig") != ds_sig or res.get("task") != task
     if need:
         with st.spinner(f"Training {len(selected)} models on {len(split['X_train']):,} training rows …"):
@@ -605,15 +600,15 @@ def render() -> None:
                                    default=list(metric_map.keys())[0])
     ix, iy, iz = fn.index(fx), fn.index(fy), fn.index(fz)
 
-    tab_specs = [("🏆 Leaderboard & timings", lambda: _leaderboard_tab(res, metric_label)),
-                 ("🗺️ 2D decision slices", lambda: _regions_2d_tab(res, ix, iy)),
-                 ("🧊 3D prediction views", lambda: _views_3d_tab(res, ix, iy, iz))]
+    tab_specs = [("Leaderboard & timings", lambda: _leaderboard_tab(res, metric_label)),
+                 ("2D decision slices", lambda: _regions_2d_tab(res, ix, iy)),
+                 ("3D prediction views", lambda: _views_3d_tab(res, ix, iy, iz))]
     if task == "Classification":
-        tab_specs += [("🔢 Confusion matrices", lambda: _confusion_tab(res)),
-                      ("📈 ROC & PR curves", lambda: _roc_tab(res))]
+        tab_specs += [("Confusion matrices", lambda: _confusion_tab(res)),
+                      ("ROC & PR curves", lambda: _roc_tab(res))]
     else:
-        tab_specs += [("🎯 Actual vs predicted & residuals", lambda: _reg_diagnostics_tab(res))]
-    tab_specs += [("⭐ Feature importance", lambda: _importance_tab(res))]
+        tab_specs += [("Actual vs predicted & residuals", lambda: _reg_diagnostics_tab(res))]
+    tab_specs += [("Feature importance", lambda: _importance_tab(res))]
     tabs = st.tabs([label for label, _ in tab_specs])
     for tab, (_, fn_tab) in zip(tabs, tab_specs):
         with tab:
