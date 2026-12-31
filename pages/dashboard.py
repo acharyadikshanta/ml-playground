@@ -16,6 +16,7 @@ CATEGORY_INFO = {
     "Home": "Load datasets, inspect their structure, and explore observations in interactive 2D and 3D space.",
     "Supervised Learning": "Learn how classic models predict labels and continuous targets from features.",
     "Tree-Based Learning": "Recursive partitioning, bagging, extremely randomized trees and gradient boosting.",
+    "Ensemble Learning": "Combine many models with voting, bagging, boosting, stacking, blending and advanced ensembles.",
     "Deep Learning": "Build a neural network layer by layer and watch backpropagation train it.",
     "Optimization": "See gradient descent move over a real cost surface, step by step.",
     "Model Analysis": "Compare models fairly, clean and prepare data, and evaluate the final result.",
@@ -26,7 +27,9 @@ GROUP_PAGES = {
     "Supervised Learning": ["Linear Regression", "Logistic Regression", "K-Nearest Neighbors (KNN)",
                             "Naive Bayes", "Support Vector Machine (SVM)", "XGBoost"],
     "Tree-Based Learning": ["Decision Tree", "Random Forest", "Extra Trees"],
-    "Deep Learning": ["Multilayer Perceptron (MLP)"],
+    "Ensemble Learning": ["Voting & Averaging", "Bagging & Forests", "Boosting Ensembles",
+                          "Stacking & Blending Lab", "Advanced Ensembles", "Ensemble Comparison"],
+    "Deep Learning": ["Multilayer Perceptron (MLP)", "Neural Network Playground"],
     "Optimization": ["Gradient Descent"],
     "Model Analysis": ["Preprocessing", "Model Comparison", "Evaluation"],
 }

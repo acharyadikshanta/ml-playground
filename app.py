@@ -24,9 +24,16 @@ from pages.random_forest import render as render_random_forest
 from pages.extra_trees import render as render_extra_trees
 from pages.xgboost_page import render as render_xgboost
 from pages.mlp import render as render_mlp
+from pages.neural_network_playground import render as render_neural_lab
 from pages.model_comparison import render as render_model_comparison
 from pages.preprocessing import render as render_preprocessing
 from pages.evaluation import render as render_evaluation
+from pages.ensemble_basics import render as render_ensemble_basics
+from pages.ensemble_bagging import render as render_ensemble_bagging
+from pages.ensemble_boosting import render as render_ensemble_boosting
+from pages.stacking_blending import render as render_stacking_blending
+from pages.ensemble_advanced import render as render_ensemble_advanced
+from pages.ensemble_comparison import render as render_ensemble_comparison
 
 PAGE_TITLE = "Machine Learning Playground"
 
@@ -50,8 +57,17 @@ NAV_GROUPS = [
         ("Random Forest", render_random_forest, "random-forest"),
         ("Extra Trees", render_extra_trees, "extra-trees"),
     ]),
+    ("Ensemble Learning", [
+        ("Voting & Averaging", render_ensemble_basics, "voting-averaging"),
+        ("Bagging & Forests", render_ensemble_bagging, "bagging-forests"),
+        ("Boosting Ensembles", render_ensemble_boosting, "boosting-ensembles"),
+        ("Stacking & Blending Lab", render_stacking_blending, "stacking-blending"),
+        ("Advanced Ensembles", render_ensemble_advanced, "advanced-ensembles"),
+        ("Ensemble Comparison", render_ensemble_comparison, "ensemble-comparison"),
+    ]),
     ("Deep Learning", [
         ("Multilayer Perceptron (MLP)", render_mlp, "mlp"),
+        ("Neural Network Playground", render_neural_lab, "neural-network-playground"),
     ]),
     ("Optimization", [
         ("Gradient Descent", render_gradient_descent, "gradient-descent"),

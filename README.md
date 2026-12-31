@@ -6,7 +6,8 @@ from actual data, math and model predictions.
 
 ## Features
 
-* **16 interactive pages** covering the ML lifecycle end-to-end
+* **23 interactive pages** covering the ML lifecycle end-to-end, including a 6-page
+  Ensemble Learning module
 * **Real visualizations**: decision boundaries, cost surfaces, confusion matrices,
   ROC/PR curves, residual plots, feature importance, training history, tree diagrams
 * **From-scratch implementations**: manual linear regression (normal equations) and
@@ -15,7 +16,34 @@ from actual data, math and model predictions.
 * **PyTorch MLP** with configurable architecture, activations, optimizers, dropout,
   batch norm, and forward/backprop training
 * **XGBoost** gradient boosting with regularization and train/val loss tracking
-* **Ensembles**: Random Forest, Extra Trees, XGBoost with feature importance
+* **Ensemble Learning module** (classification and regression):
+  * **Voting & Averaging** - hard voting / majority vote, max voting, soft voting,
+    weighted voting, averaging (voting regressor), weighted averaging, with per-row
+    vote/probability breakdowns
+  * **Bagging & Forests** - Bagging, Pasting, Random Subspaces, Random Patches,
+    Random Forest, Extra Trees with OOB diagnostics, bootstrap membership heatmaps,
+    member comparison and diversity analysis
+  * **Boosting** - AdaBoost, Gradient Boosting, Stochastic Gradient Boosting,
+    Histogram-Based Gradient Boosting, XGBoost, LightGBM, CatBoost with staged
+    train/test progression, pseudo-residuals, AdaBoost reweighting and staged regions
+  * **Stacking & Blending Lab** - Stacking, Blending, Multi-level Stacking and Super
+    Learner with base/meta learner choice, CV folds, passthrough, a step-by-step
+    visualization (original data → folds/holdout → base models → OOF/holdout
+    predictions → meta-features → meta-model → final predictions) and an automated
+    leakage audit
+  * **Advanced Ensembles** - Random Forest with feature subsampling, Rotation Forest,
+    Balanced Random Forest, EasyEnsemble, RUSBoost, Snapshot Ensemble and Deep
+    Ensemble with mechanism-specific uncertainty/rotation/imbalance views
+  * **Ensemble Comparison** - train any selection of ensembles and standalone single
+    model baselines on one shared split; sortable leaderboard, ensemble-gain analysis,
+    timing/complexity, confusion matrices/reports, ROC/PR curves, residuals/actual-vs-
+    predicted and button-gated learning curves
+* **Optional libraries handled explicitly**: LightGBM and CatBoost show an install
+  command when absent and are never silently substituted; imbalanced-learn powers
+  Balanced RF / EasyEnsemble / RUSBoost when present, otherwise clearly labelled
+  educational fallbacks are used. Custom educational implementations (Rotation
+  Forest, Snapshot Ensemble, Deep Ensemble, stacking/blending, fallbacks) are labelled
+  in the UI.
 * **Data preprocessing**: imputation, encoding, scaling, outlier handling, train/test
   split, SMOTE
 * **Model comparison**: side-by-side metrics and decision-boundary grid on the same split
@@ -32,20 +60,31 @@ PyTorch, XGBoost, Graphviz, imbalanced-learn.
 
 1. **Dashboard** - algorithm category cards + learning progress grid
 2. **Dataset Explorer** - built-in & CSV upload, overview, correlations, train/test split
-3. **Linear Regression** - manual slope/intercept, train vs sklearn, residuals, 3D plane
-4. **Gradient Descent Playground** - batch/SGD/mini-batch, cost surface, step inspector
-5. **Logistic Regression** - penalty/solver/C/threshold, decision boundary, ROC/PR
-6. **K-Nearest Neighbors** - K/metric/weights, K-neighbors highlight, K comparison
-7. **Naive Bayes** - Gaussian/Multinomial/Bernoulli, priors, posterior explanation
-8. **Support Vector Machine** - linear/RBF/poly/sigmoid, support vectors, C vs Gamma grid
-9. **Decision Tree** - Gini/entropy, full Graphviz tree, depth experiment
-10. **Random Forest** - bagging, feature importance, OOB, single-tree inspector
-11. **Extra Trees** - randomized thresholds, RF vs Extra Trees comparison
-12. **XGBoost** - boosting rounds, train/val loss, feature importance, regularization
-13. **Multilayer Perceptron** - PyTorch architecture builder, training history, boundary
-14. **Model Comparison** - same-split comparison, metrics table, boundary grid
-15. **Data Preprocessing** - impute, encode, scale, outliers, split, SMOTE, before/after
-16. **Model Evaluation** - metrics, confusion matrix, ROC/PR, residuals, actual vs predicted
+3. **Data Space Explorer** - explore dataset structure and feature/target spaces
+4. **Linear Regression** - manual slope/intercept, train vs sklearn, residuals, 3D plane
+5. **Gradient Descent Playground** - batch/SGD/mini-batch, cost surface, step inspector
+6. **Logistic Regression** - penalty/solver/C/threshold, decision boundary, ROC/PR
+7. **K-Nearest Neighbors** - K/metric/weights, K-neighbors highlight, K comparison
+8. **Naive Bayes** - Gaussian/Multinomial/Bernoulli, priors, posterior explanation
+9. **Support Vector Machine** - linear/RBF/poly/sigmoid, support vectors, C vs Gamma grid
+10. **Decision Tree** - Gini/entropy, full Graphviz tree, depth experiment
+11. **Random Forest** - bagging, feature importance, OOB, single-tree inspector
+12. **Extra Trees** - randomized thresholds, RF vs Extra Trees comparison
+13. **XGBoost** - boosting rounds, train/val loss, feature importance, regularization
+14. **Multilayer Perceptron** - PyTorch architecture builder, training history, boundary
+15. **Model Comparison** - same-split comparison, metrics table, boundary grid
+16. **Data Preprocessing** - impute, encode, scale, outliers, split, SMOTE, before/after
+17. **Model Evaluation** - metrics, confusion matrix, ROC/PR, residuals, actual vs predicted
+18. **Voting & Averaging** - hard/max/soft/weighted voting, averaging, weighted averaging
+19. **Bagging & Forests** - Bagging, Pasting, Random Subspaces, Random Patches, Random Forest, Extra Trees
+20. **Boosting Ensembles** - AdaBoost, Gradient Boosting, Stochastic GB, Histogram GB, XGBoost, LightGBM, CatBoost
+21. **Stacking & Blending Lab** - step-by-step stacking, blending, multi-level stacking, Super Learner, leakage audit
+22. **Advanced Ensembles** - feature-subsampled RF, Rotation Forest, Balanced RF, EasyEnsemble, RUSBoost, Snapshot/Deep Ensembles
+23. **Ensemble Comparison** - shared-split leaderboard, gain over base/single models, timing, diagnostics, learning curves
+
+> Exact sidebar registration is defined in `app.py` (`NAV_GROUPS`), where the six
+> Ensemble Learning pages (18-23) appear together under the **Ensemble Learning**
+> group and the 17 pre-existing pages remain registered unchanged.
 
 ## Installation
 
@@ -130,11 +169,63 @@ pages/
   model_comparison.py
   preprocessing.py
   evaluation.py
+  ensemble_basics.py       # Voting & Averaging
+  ensemble_bagging.py      # Bagging & Forests
+  ensemble_boosting.py     # Boosting Ensembles
+  stacking_blending.py     # Stacking & Blending Lab
+  ensemble_advanced.py     # Advanced Ensembles
+  ensemble_comparison.py   # Ensemble Comparison
 utils/
   datasets.py              # dataset loaders, splitting, scaling, encoding
   visualization.py         # shared Plotly helpers + PALETTE/TEMPLATE
   metrics.py               # classification/regression metrics helpers
+  ensemble/
+    algorithms.py          # technique registry (30 variants), defaults, estimator factory
+    custom.py              # stacking/blending, Rotation Forest, fallbacks, neural ensembles
+    analysis.py            # training, member/mechanism analysis, learning curves, baselines
+    explanations.py        # per-technique mathematical references, glossary, comparisons
+    plots.py               # pure data -> Plotly figure builders
+    views.py               # shared tabs/panels and training feedback
+    lab_views.py           # step-by-step stacking/blending lab, leakage audit, advanced panels
 ```
+
+### Optional ensemble libraries
+
+`xgboost` and `imbalanced-learn` are in `requirements.txt`. Two boosting libraries
+are optional and are detected at runtime:
+
+```bash
+pip install lightgbm     # enables the LightGBM technique
+pip install catboost     # enables the CatBoost technique
+```
+
+If LightGBM or CatBoost is not installed, selecting it shows an explicit message
+with the install command and no substitute model is trained. If
+`imbalanced-learn` is unavailable, Balanced Random Forest, EasyEnsemble and
+RUSBoost fall back to clearly labelled educational implementations (never silently
+presented as the library versions). Rotation Forest, Snapshot Ensemble and Deep
+Ensemble are always educational implementations built from scikit-learn
+components and are labelled as such in the UI.
+
+### Ensemble Learning usage
+
+1. Pick a dataset in any ensemble page's dataset bar (or use the shared dataset
+   from Dataset Explorer / upload / synthetic data); the shared train/test split,
+   stratification and scaling are reused everywhere.
+2. On **Voting & Averaging**, **Bagging & Forests**, **Boosting Ensembles**,
+   **Stacking & Blending Lab** or **Advanced Ensembles**, choose a technique,
+   adjust its relevant hyperparameters and click **Train**.
+3. Explore the results tabs: shared metrics and 2D/3D Studio plus mechanism tabs
+   (vote breakdown, bootstrap membership, staged boosting rounds, step-by-step
+   stacking lab and leakage audit, PCA rotations, imbalance views, snapshot
+   schedule, deep-ensemble uncertainty) and standard diagnostics.
+4. Use **Ensemble Comparison** to train any selection of ensembles and standalone
+   single-model baselines on one shared split and compare metrics, timing,
+   complexity, gain over individual base learners and single baselines, confusion
+   matrices/reports, ROC/PR curves, residuals and learning curves.
+
+All metrics and charts in the module are computed from the fitted models on the
+active shared split; nothing is hardcoded or mocked.
 
 ## Notes
 

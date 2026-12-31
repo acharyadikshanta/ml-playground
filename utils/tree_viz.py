@@ -65,10 +65,18 @@ def _node_value_text(value: np.ndarray, class_names: Sequence, task: str) -> tup
 
 
 def export_tree_dot(est, feature_names: Sequence[str], class_names: Sequence[str], task: str = "Classification",
-                    show_ids: bool = True, title: str = "") -> str:
-    """Full DOT source for a fitted sklearn tree estimator (nothing truncated)."""
+                    show_ids: bool = True, title: str = "",
+                    path_nodes: Optional[Sequence[int]] = None,
+                    path_edges: Optional[Sequence[tuple[int, int]]] = None) -> str:
+    """Full DOT source for a fitted sklearn tree estimator (nothing truncated).
+
+    ``path_nodes`` / ``path_edges`` optionally highlight the root-to-leaf route
+    taken by a real observation (used by the Random Forest sample inspector).
+    """
     tree = est.tree_
     n = tree.node_count
+    pnodes = {int(v) for v in (path_nodes or [])}
+    pedges = {(int(a), int(b)) for a, b in (path_edges or [])}
     lines = [
         "digraph Tree {",
         'graph [ranksep=0.42, nodesep=0.22, splines=ortho, bgcolor="transparent"' +
@@ -84,18 +92,21 @@ def export_tree_dot(est, feature_names: Sequence[str], class_names: Sequence[str
         value = tree.value[i]
         val_txt, pred = _node_value_text(value, class_names, task)
         label_lines = []
+        on_path = i in pnodes
         if not is_leaf:
             f_idx = int(tree.feature[i])
             fname = feature_names[f_idx] if f_idx < len(feature_names) else f"x{f_idx}"
             thr = float(tree.threshold[i])
             label_lines.append(f"{fname} ≤ {thr:.4f}")
         else:
-            label_lines.append("LEAF → predict " + pred)
+            label_lines.append(("LEAF >> selected sample predicts " if on_path else "LEAF → predict ") + pred)
         label_lines.append(f"impurity = {imp:.4f}" if task == "Classification" else f"mse = {imp:.4f}")
         label_lines.append(f"samples = {samples}")
         label_lines.append(f"value = {val_txt}")
         if is_leaf and task == "Classification":
             label_lines.append(f"class = {pred}")
+        if on_path:
+            label_lines.append(">> selected sample path")
         label = "\n".join(label_lines)
         # colour by predicted class, shade by impurity (purer = stronger)
         if task == "Classification" and len(class_names):
@@ -106,12 +117,49 @@ def export_tree_dot(est, feature_names: Sequence[str], class_names: Sequence[str
             border = _blend(base, 0.15)
         else:
             fill, border = "#e0f2fe", "#0369a1"
-        lines.append(f'n{i} [label="{_esc(label)}", fillcolor="{fill}", color="{border}"];')
+        if is_leaf and on_path:
+            fill = "#fde68a"
+        attrs = [f'label="{_esc(label)}"', f'fillcolor="{fill}"', f'color="{border}"']
+        if on_path:
+            attrs += ['penwidth=3.4', 'color="#b45309"']
+        lines.append(f'n{i} [{", ".join(attrs)}];')
         if not is_leaf:
-            lines.append(f'n{i} -> n{left} [label="True"];')
-            lines.append(f'n{i} -> n{right} [label="False"];')
+            for child, branch in ((left, "True"), (right, "False")):
+                if (i, child) in pedges:
+                    lines.append(
+                        f'n{i} -> n{child} [label="{branch}", color="#b45309", '
+                        f'fontcolor="#b45309", penwidth=3.4];'
+                    )
+                else:
+                    lines.append(f'n{i} -> n{child} [label="{branch}"];')
     lines.append("}")
     return "\n".join(lines)
+
+
+def tree_decision_path(est, x_row: Sequence[float]) -> tuple[list[int], list[tuple[int, int]], int]:
+    """Return ``(nodes, edges, leaf)`` for one observation in a fitted tree.
+
+    The observation must already be in the same feature space the tree was
+    fitted on (i.e. scaled when the estimator was trained on scaled features).
+    """
+    tree = est.tree_
+    x = np.asarray(x_row, dtype=float).ravel()
+    nodes = [0]
+    edges: list[tuple[int, int]] = []
+    node = 0
+    while True:
+        left = int(tree.children_left[node])
+        right = int(tree.children_right[node])
+        if left == -1 or right == -1:
+            break
+        feat = int(tree.feature[node])
+        threshold = float(tree.threshold[node])
+        # scikit-learn sends x[feature] <= threshold to the left child.
+        child = left if x[feat] <= threshold else right
+        edges.append((node, child))
+        nodes.append(child)
+        node = child
+    return nodes, edges, node
 
 
 def dot_to_svg(dot_source: str, timeout: int = 60) -> Optional[str]:
@@ -241,9 +289,13 @@ def _viewer_html(svg: str, height: int, dark: bool = False) -> str:
 </div><script>{_VIEWER_JS}</script></body></html>"""
 
 
-def _tree_layout_plotly(est, feature_names, class_names, task: str) -> go.Figure:
+def _tree_layout_plotly(est, feature_names, class_names, task: str,
+                        path_nodes: Optional[Sequence[int]] = None,
+                        path_edges: Optional[Sequence[tuple[int, int]]] = None) -> go.Figure:
     tree = est.tree_
     n = tree.node_count
+    pnodes = {int(v) for v in (path_nodes or [])}
+    pedges = {(int(a), int(b)) for a, b in (path_edges or [])}
     pos = {}
     order = [0]
     depth = {0: 0}
@@ -278,8 +330,11 @@ def _tree_layout_plotly(est, feature_names, class_names, task: str) -> go.Figure
         l, r = int(tree.children_left[i]), int(tree.children_right[i])
         for c in (l, r):
             if c != -1:
+                on_path = (i, c) in pedges
                 fig.add_trace(go.Scatter(x=[pos[i][0], pos[c][0]], y=[pos[i][1], pos[c][1]], mode="lines",
-                                         line=dict(color="#94a3b8", width=1.4), hoverinfo="skip", showlegend=False))
+                                         line=dict(color="#b45309" if on_path else "#94a3b8",
+                                                   width=3.2 if on_path else 1.4),
+                                         hoverinfo="skip", showlegend=False))
     xs, ys, texts, colors = [], [], [], []
     for i in range(n):
         l = int(tree.children_left[i])
@@ -294,9 +349,12 @@ def _tree_layout_plotly(est, feature_names, class_names, task: str) -> go.Figure
                    f"<br>value {val_txt}")
         xs.append(pos[i][0]); ys.append(pos[i][1]); texts.append(txt)
         pred_idx = int(np.argmax(tree.value[i])) if task == "Classification" and len(class_names) else 0
-        colors.append(PALETTE[pred_idx % len(PALETTE)])
+        colors.append("#facc15" if i in pnodes else PALETTE[pred_idx % len(PALETTE)])
+    border = ["#b45309" if i in pnodes else "#0f172a" for i in range(n)]
     fig.add_trace(go.Scatter(x=xs, y=ys, mode="markers+text", text=[""] * n, hovertext=texts, hoverinfo="text",
-                             marker=dict(size=20, color=colors, line=dict(width=1.5, color="#0f172a"), symbol="square")))
+                             marker=dict(size=[28 if i in pnodes else 20 for i in range(n)], color=colors,
+                                         line=dict(width=[3 if i in pnodes else 1.5 for i in range(n)], color=border),
+                                         symbol="square")))
     fig.update_layout(title="Decision tree - zoom & pan with the toolbar, hover a node for its statistics",
                       height=620, xaxis=dict(showticklabels=False, title=""), yaxis=dict(showticklabels=False, title=""),
                       showlegend=False, margin=dict(l=20, r=20, t=60, b=20))
@@ -304,9 +362,15 @@ def _tree_layout_plotly(est, feature_names, class_names, task: str) -> go.Figure
 
 
 def render_tree(est, feature_names: Sequence[str], class_names: Sequence[str], key: str,
-                task: str = "Classification", height: int = 680, title: str = "") -> bool:
-    """Render the complete tree with pan/zoom. Returns True if Graphviz SVG was used."""
-    dot = export_tree_dot(est, feature_names, class_names, task=task, title=title)
+                task: str = "Classification", height: int = 680, title: str = "",
+                path_nodes: Optional[Sequence[int]] = None,
+                path_edges: Optional[Sequence[tuple[int, int]]] = None) -> bool:
+    """Render the complete tree with pan/zoom. Returns True if Graphviz SVG was used.
+
+    ``path_nodes`` / ``path_edges`` highlight a selected observation's route.
+    """
+    dot = export_tree_dot(est, feature_names, class_names, task=task, title=title,
+                          path_nodes=path_nodes, path_edges=path_edges)
     svg = dot_to_svg(dot)
     if svg is not None:
         dark = False
@@ -317,7 +381,8 @@ def render_tree(est, feature_names: Sequence[str], class_names: Sequence[str], k
             pass
         st.iframe(_viewer_html(svg, height, dark=dark), width="stretch", height=height + 6)
         return True
-    fig = _tree_layout_plotly(est, feature_names, class_names, task)
+    fig = _tree_layout_plotly(est, feature_names, class_names, task,
+                              path_nodes=path_nodes, path_edges=path_edges)
     st.plotly_chart(fig, width="stretch", theme=None, key=key)
     st.caption("Graphviz was not found on this machine, so the complete tree is drawn with Plotly instead. "
                "Zoom with the toolbar and hover nodes for details.")
